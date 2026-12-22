@@ -90,7 +90,6 @@ Provide 1 safety recommendation.
       }
     }
 
-    // Save violation in MongoDB (model unchanged)
     const violation = await Violation.create({
       vehicleNumber,
       violationType,
@@ -119,9 +118,7 @@ Provide 1 safety recommendation.
 export const getAllViolations = async (req, res) => {
   try {
 
-    const violations = await Violation
-      .find()
-      .sort({ detectedAt: -1 });
+    const violations = await Violation.find().sort({ detectedAt: -1 });
 
     res.json({
       message: "Violations fetched successfully",
@@ -129,6 +126,7 @@ export const getAllViolations = async (req, res) => {
     });
 
   } catch (error) {
+    console.error("Failed to fetch violations:", error);
 
     res.status(500).json({
       message: "Failed to fetch violations"

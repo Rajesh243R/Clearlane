@@ -28,21 +28,59 @@ The frontend uses React Router, Axios, and regular CSS. The backend also uses `b
 Hawk/
 ├── backend/
 │   ├── src/
-│   │   ├── config/          # Email transport
-│   │   ├── controllers/     # Request handlers
-│   │   ├── models/          # Mongoose user and violation models
-│   │   ├── routes/          # Express API routes
-│   │   └── app.js           # Express app and MongoDB startup
+│   │   ├── config/
+│   │   │   └── mailConfig.js
+│   │   ├── controllers/
+│   │   │   ├── service.controller.js
+│   │   │   ├── user.controller.js
+│   │   │   └── violation.controller.js
+│   │   ├── models/
+│   │   │   ├── user.model.js
+│   │   │   └── violation.model.js
+│   │   ├── routes/
+│   │   │   ├── service.routes.js
+│   │   │   ├── user.routes.js
+│   │   │   └── violation.routes.js
+│   │   └── app.js
 │   ├── .env.example
-│   └── package.json
+│   ├── package.json
+│   └── package-lock.json
 ├── frontend/
 │   ├── public/
+│   │   ├── index.html
+│   │   ├── manifest.json
+│   │   └── robots.txt
 │   ├── src/
-│   │   ├── api/             # Axios API client
+│   │   ├── api/
+│   │   │   └── api.js
 │   │   ├── components/
+│   │   │   ├── Navbar.jsx
+│   │   │   └── ProtectedRoute.jsx
 │   │   ├── pages/
-│   │   └── styles/
-│   └── package.json
+│   │   │   ├── Dashboard.jsx
+│   │   │   ├── DetectViolation.jsx
+│   │   │   ├── Home.jsx
+│   │   │   ├── Login.jsx
+│   │   │   ├── Penalties.jsx
+│   │   │   ├── Register.jsx
+│   │   │   └── Services.jsx
+│   │   ├── styles/
+│   │   │   ├── auth.css
+│   │   │   ├── dashboard.css
+│   │   │   ├── detect.css
+│   │   │   ├── form.css
+│   │   │   ├── home.css
+│   │   │   ├── navbar.css
+│   │   │   ├── penalties.css
+│   │   │   └── services.css
+│   │   ├── App.jsx
+│   │   ├── environment.js
+│   │   ├── index.css
+│   │   ├── index.js       # Create React App entry adapter
+│   │   └── index.jsx      # React application root
+│   ├── package.json
+│   └── package-lock.json
+├── .gitignore
 └── README.md
 ```
 
@@ -55,19 +93,13 @@ Hawk/
 
 ### 1. Configure MongoDB
 
-The backend reads `MONGO_URI` from `backend/.env`. In PowerShell:
+The backend connects to `mongodb://127.0.0.1:27017/hawk_react` by default. It creates the `hawk_react` database and its collections at startup. The existing `hawk` database is not modified. To use another MongoDB instance, set `MONGO_URI` in `backend/.env`.
+
+Copy the example environment file in PowerShell to configure the MongoDB URI and optional Gemini reports or service-request emails:
 
 ```powershell
 Copy-Item .\backend\.env.example .\backend\.env
 ```
-
-The example URI uses a local MongoDB database named `hawk`:
-
-```env
-MONGO_URI=mongodb://127.0.0.1:27017/hawk
-```
-
-Start MongoDB before starting the backend. MongoDB creates the database and its `users` and `violations` collections as data is first written. To use Atlas, replace the example URI with your Atlas connection string.
 
 ### 2. Start the backend
 
@@ -91,7 +123,7 @@ npm install
 npm start
 ```
 
-The React development server opens at `http://localhost:3000` and uses the local API at `http://localhost:5000`. The API base URL is selected in `frontend\src\environment.js`.
+The React development server opens at `http://localhost:3000` and uses the local API at `http://localhost:5000`. Set `REACT_APP_API_URL` before starting the frontend to use a different API address.
 
 ## Environment variables
 
@@ -100,8 +132,7 @@ The React development server opens at `http://localhost:3000` and uses the local
 | Variable | Purpose |
 | --- | --- |
 | `PORT` | Express port; defaults to `5000` |
-| `MONGO_URI` | MongoDB connection string; required |
-| `JWT_SECRET` | Reserved; the current login flow uses a generated database token instead of JWT |
+| `MONGO_URI` | MongoDB connection string; defaults to the local `hawk_react` database |
 | `GEMINI_API_KEY` | Optional key for Gemini report generation |
 | `EMAIL_USER` | Gmail account used to send service-request emails |
 | `EMAIL_PASS` | Gmail app password used to send service-request emails |

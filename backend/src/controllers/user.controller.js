@@ -1,13 +1,13 @@
 import httpStatus from "http-status";
 import User from "../models/user.model.js";
-import bcrypt from "bcryptjs";
 import crypto from "crypto";
+import bcrypt from "bcryptjs";
 
 /**
  * REGISTER USER
  */
 const register = async (req, res) => {
-  const { name, email, password } = req.body;
+  const { name, email, password } = req.body || {};
 
   if (!name || !email || !password) {
     return res
@@ -19,18 +19,16 @@ const register = async (req, res) => {
     const existingUser = await User.findOne({ email });
     if (existingUser) {
       return res
-        .status(httpStatus.FOUND)
+        .status(httpStatus.CONFLICT)
         .json({ message: "User already exists" });
     }
 
     const hashedPassword = await bcrypt.hash(password, 10);
-
     const newUser = new User({
       name,
       email,
       password: hashedPassword
     });
-
     await newUser.save();
 
     return res
@@ -48,7 +46,7 @@ const register = async (req, res) => {
  * LOGIN USER
  */
 const login = async (req, res) => {
-  const { email, password } = req.body;
+  const { email, password } = req.body || {};
 
   if (!email || !password) {
     return res
