@@ -7,6 +7,7 @@ import DetectViolation from "./pages/DetectViolation.jsx";
 import Services from "./pages/Services.jsx";
 import Penalties from "./pages/Penalties.jsx";
 import Admin from "./pages/Admin.jsx";
+import ProtectedRoute from "./components/ProtectedRoute.jsx";
 
 function App() {
   return (
@@ -19,7 +20,14 @@ function App() {
         <Route path="/detect" element={<DetectViolation />} />
         <Route path="/services" element={<Services />} />
         <Route path="/penalties" element={<Penalties />} />
-        <Route path="/admin" element={<Admin />} />
+        <Route
+          path="/admin"
+          element={
+            <ProtectedRoute adminOnly>
+              <Admin />
+            </ProtectedRoute>
+          }
+        />
       </Routes>
     </BrowserRouter>
   );

@@ -1,107 +1,113 @@
 import httpStatus from "http-status";
 import bcrypt from "bcryptjs";
 import crypto from "crypto";
-
-const users = [];
-
-const findUserByEmail = (email) =>
-  users.find((user) => user.email.toLowerCase() === email.toLowerCase());
-
-const findUserByToken = (token) =>
-  users.find((user) => user.token === token);
+import User from "../models/user.model.js";
 
 const register = async (req, res) => {
-  const { name, email, password } = req.body;
+  const { name, email, password } = req.body || {};
 
-  if (!name || !email || !password) {
+  if (
+    typeof name !== "string" ||
+    !name.trim() ||
+    typeof email !== "string" ||
+    !email.trim() ||
+    typeof password !== "string" ||
+    password.length < 8
+  ) {
     return res
       .status(httpStatus.BAD_REQUEST)
-      .json({ message: "All fields are required" });
+      .json({ message: "Name, email, and a password of at least 8 characters are required" });
   }
 
-  if (findUserByEmail(email)) {
+  try {
+    const passwordHash = await bcrypt.hash(password, 12);
+    await User.create({
+      name: name.trim(),
+      email: email.trim().toLowerCase(),
+      password: passwordHash,
+      role: "user",
+    });
+
     return res
-      .status(httpStatus.CONFLICT)
-      .json({ message: "User already exists" });
+      .status(httpStatus.CREATED)
+      .json({ message: "User registered successfully" });
+  } catch (error) {
+    if (error.code === 11000) {
+      return res
+        .status(httpStatus.CONFLICT)
+        .json({ message: "User already exists" });
+    }
+
+    console.error("User registration failed:", error);
+    return res
+      .status(httpStatus.INTERNAL_SERVER_ERROR)
+      .json({ message: "User registration failed" });
   }
-
-  users.push({
-    name,
-    email,
-    password: await bcrypt.hash(password, 10),
-    token: null
-  });
-
-  return res
-    .status(httpStatus.CREATED)
-    .json({ message: "User registered successfully" });
 };
 
 const login = async (req, res) => {
-  const { email, password } = req.body;
+  const { email, password } = req.body || {};
 
-  if (!email || !password) {
+  if (typeof email !== "string" || typeof password !== "string") {
     return res
       .status(httpStatus.BAD_REQUEST)
       .json({ message: "Please provide email and password" });
   }
 
-  const user = findUserByEmail(email);
-  if (!user) {
-    return res
-      .status(httpStatus.NOT_FOUND)
-      .json({ message: "User not found" });
-  }
+  try {
+    const user = await User.findOne({
+      email: email.trim().toLowerCase(),
+    }).select("+password +token");
 
-  if (!(await bcrypt.compare(password, user.password))) {
-    return res
-      .status(httpStatus.UNAUTHORIZED)
-      .json({ message: "Invalid email or password" });
-  }
+    if (!user || !(await bcrypt.compare(password, user.password))) {
+      return res
+        .status(httpStatus.UNAUTHORIZED)
+        .json({ message: "Invalid email or password" });
+    }
 
-  user.token = crypto.randomBytes(20).toString("hex");
-  return res.status(httpStatus.OK).json({
-    message: "Login successful",
-    token: user.token
-  });
+    user.token = crypto.randomBytes(32).toString("hex");
+    await user.save();
+
+    return res.status(httpStatus.OK).json({
+      message: "Login successful",
+      token: user.token,
+      role: user.role,
+    });
+  } catch (error) {
+    console.error("User login failed:", error);
+    return res
+      .status(httpStatus.INTERNAL_SERVER_ERROR)
+      .json({ message: "Login failed" });
+  }
 };
 
-const logout = (req, res) => {
-  const authorization = req.get("Authorization");
-  const token = authorization?.startsWith("Bearer ")
-    ? authorization.slice(7)
-    : authorization || req.query.token;
+const logout = async (req, res) => {
+  try {
+    const user = req.user || await User.findOne({ token: req.query.token }).select("+token");
+    if (!user) {
+      return res
+        .status(httpStatus.UNAUTHORIZED)
+        .json({ message: "Invalid token" });
+    }
 
-  if (!token) {
+    user.token = null;
+    await user.save();
     return res
-      .status(httpStatus.UNAUTHORIZED)
-      .json({ message: "Invalid token" });
-  }
-
-  const user = findUserByToken(token);
-  if (!user) {
+      .status(httpStatus.OK)
+      .json({ message: "Logged out successfully" });
+  } catch (error) {
+    console.error("User logout failed:", error);
     return res
-      .status(httpStatus.UNAUTHORIZED)
-      .json({ message: "Invalid token" });
+      .status(httpStatus.INTERNAL_SERVER_ERROR)
+      .json({ message: "Logout failed" });
   }
-
-  user.token = null;
-  return res
-    .status(httpStatus.OK)
-    .json({ message: "Logged out successfully" });
 };
 
 const getProfile = (req, res) => {
-  const user = findUserByToken(req.query.token);
-  if (!user) {
-    return res
-      .status(httpStatus.UNAUTHORIZED)
-      .json({ message: "Invalid token" });
-  }
-
   return res.status(httpStatus.OK).json({
-    name: user.name,
-    email: user.email
+    name: req.user.name,
+    email: req.user.email,
+    role: req.user.role,
   });
 };
 

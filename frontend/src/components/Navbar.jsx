@@ -4,6 +4,7 @@ import "../styles/navbar.css";
 
 const Navbar = () => {
   const navigate = useNavigate();
+  const isAdmin = localStorage.getItem("role") === "admin";
 
   const logout = async () => {
     try {
@@ -15,6 +16,7 @@ const Navbar = () => {
       alert("Could not invalidate your session on the server. You have been signed out on this device.");
     } finally {
       localStorage.removeItem("token");
+      localStorage.removeItem("role");
       navigate("/");
     }
   };
@@ -44,9 +46,11 @@ const Navbar = () => {
           Penalties
         </Link>
 
-        <Link to="/admin" className="nav-link">
-          Admin
-        </Link>
+        {isAdmin && (
+          <Link to="/admin" className="nav-link">
+            Admin
+          </Link>
+        )}
       </div>
 
       <button className="logout-btn" onClick={logout}>

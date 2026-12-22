@@ -1,8 +1,11 @@
 import { Navigate } from "react-router-dom";
 
-const ProtectedRoute = ({ children }) => {
+const ProtectedRoute = ({ children, adminOnly = false }) => {
   const token = localStorage.getItem("token");
-  return token ? children : <Navigate to="/" />;
+  const role = localStorage.getItem("role");
+  if (!token) return <Navigate to="/" replace />;
+  if (adminOnly && role !== "admin") return <Navigate to="/home" replace />;
+  return children;
 };
 
 export default ProtectedRoute;

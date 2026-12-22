@@ -14,7 +14,7 @@ const Admin = () => {
     setLoading(true);
     setError("");
     try {
-      const res = await API.get("/violations/all");
+      const res = await API.get("/violations/admin/all");
       setViolations(res.data?.data || []);
     } catch (fetchError) {
       console.error("Failed to fetch admin data:", fetchError);
