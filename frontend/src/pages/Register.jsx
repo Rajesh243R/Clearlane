@@ -7,6 +7,7 @@ const Register = () => {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
 
   const handleRegister = async (e) => {
@@ -16,8 +17,8 @@ const Register = () => {
       await API.post("/users/register", { name, email, password });
       alert("Registration successful");
       window.location.href = "/";
-    } catch {
-      alert("User already exists or error occurred");
+    } catch (error) {
+      alert(error.response?.data?.message || "Registration failed");
     } finally {
       setLoading(false);
     }
@@ -60,15 +61,32 @@ const Register = () => {
 
           <div className="input-group">
             <label className="input-label">Password</label>
-            <input
-              className="se-input"
-              type="password"
-              placeholder="••••••••"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-            />
-            <p className="auth-hint">Minimum 8 characters recommended</p>
+            <div className="password-input-wrapper">
+              <input
+                id="registration-password"
+                className="se-input"
+                type={showPassword ? "text" : "password"}
+                placeholder="••••••••"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                minLength={8}
+                pattern="(?=.*[0-9])(?=.*[^A-Za-z0-9]).{8,}"
+                title="Use at least 8 characters, including a number and a special symbol."
+                required
+              />
+              <button
+                className="password-visibility-toggle"
+                type="button"
+                onClick={() => setShowPassword((visible) => !visible)}
+                aria-controls="registration-password"
+                aria-pressed={showPassword}
+              >
+                {showPassword ? "Hide" : "Show"}
+              </button>
+            </div>
+            <p className="auth-hint">
+              At least 8 characters, including a number and a special symbol.
+            </p>
           </div>
 
           <button

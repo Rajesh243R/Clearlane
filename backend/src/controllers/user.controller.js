@@ -12,11 +12,16 @@ const register = async (req, res) => {
     typeof email !== "string" ||
     !email.trim() ||
     typeof password !== "string" ||
-    password.length < 8
+    password.length < 8 ||
+    !/[0-9]/.test(password) ||
+    !/[^A-Za-z0-9]/.test(password)
   ) {
     return res
       .status(httpStatus.BAD_REQUEST)
-      .json({ message: "Name, email, and a password of at least 8 characters are required" });
+      .json({
+        message:
+          "Name, email, and a password of at least 8 characters with a number and special symbol are required",
+      });
   }
 
   try {
@@ -27,7 +32,6 @@ const register = async (req, res) => {
       password: passwordHash,
       role: "user",
     });
-
     return res
       .status(httpStatus.CREATED)
       .json({ message: "User registered successfully" });
