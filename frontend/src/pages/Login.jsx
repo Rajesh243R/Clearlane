@@ -30,7 +30,7 @@ const Login = () => {
       <div className="login-left">
         <div className="login-left-content">
 
-          <h1 className="login-brand">Hawk</h1>
+          <h1 className="login-brand">ClearLane</h1>
           <p className="login-tagline">
             Traffic violation checks and reporting for modern authorities.
           </p>
@@ -70,7 +70,7 @@ const Login = () => {
         <div className="login-form-box">
 
           <h2>Welcome back</h2>
-          <p className="login-sub">Sign in to your Hawk account</p>
+          <p className="login-sub">Sign in to your ClearLane account</p>
 
           <form onSubmit={handleLogin}>
             <div className="input-group">
@@ -78,7 +78,7 @@ const Login = () => {
               <input
                 className="se-input"
                 type="email"
-                placeholder="admin@hawk.in"
+                placeholder="admin@clearlane.in"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
@@ -108,7 +108,7 @@ const Login = () => {
           </form>
 
           <div className="login-divider">
-            <span>New to Hawk?</span>
+            <span>New to ClearLane?</span>
           </div>
 
           <Link to="/register">
@@ -116,7 +116,7 @@ const Login = () => {
           </Link>
 
           <p className="login-footer-note">
-            © 2026 Hawk · Traffic Violation Reporting
+            © 2026 ClearLane · Traffic Violation Reporting
           </p>
 
         </div>

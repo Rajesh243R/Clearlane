@@ -18,7 +18,7 @@ const app = express();
 
 // Middlewares
 app.use(cors());
-app.use(express.json({ limit: "10mb" }));
+app.use(express.json());
 
 // Test route
 app.get("/home", (req, res) => {

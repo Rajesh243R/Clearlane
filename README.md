@@ -1,17 +1,18 @@
-# Hawk
+# ClearLane
 
-Hawk is a traffic violation recording and reporting application. Officers can enter vehicle details, check common violations, save records to MongoDB, and review them in a dashboard.
+ClearLane is a traffic violation recording and reporting application. Officers can enter vehicle details, check common violations, attach camera snapshots or uploaded image evidence, save records to MongoDB, and review them in a dashboard.
 
 ## Features
 
 - User registration and sign-in
 - Manual checks for speeding, signal jumping, and missing motorcycle helmets
+- Optional camera-captured or uploaded image evidence on violation records (4 MB image limit)
 - Violation history and dashboard totals
 - Reference page for traffic penalties
 - Traffic-service request form
 - Optional Gemini-generated text report when a Gemini API key is configured
 
-Video-based detection is not included.
+Automated video-based detection is not included.
 
 ## MERN stack
 
@@ -173,7 +174,7 @@ The violation endpoint applies the project's current rules: speed above 80 km/h 
 
 ## Production API
 
-Production builds currently use the existing hosted API URL configured in `frontend/src/environment.js`. Update that URL to your own deployed Express API before deploying Hawk separately.
+Production builds currently use the existing hosted API URL configured in `frontend/src/environment.js`. Update that URL to your own deployed Express API before deploying ClearLane separately.
 
 ## Contributions
 Haneesree,
