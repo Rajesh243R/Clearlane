@@ -24,7 +24,7 @@ const Home = () => {
           </h1>
 
           <p className="hero-sub">
-            Hawk helps officers check vehicle details against traffic
+            ClearLane helps officers check vehicle details against traffic
             rules, record violations, and review them in one dashboard.
           </p>
 
@@ -60,7 +60,7 @@ const Home = () => {
       <section className="workflow">
         <h2>System Workflow</h2>
         <p className="workflow-sub">
-          How Hawk records and reviews violations
+          How ClearLane records and reviews violations
         </p>
 
         <div className="workflow-steps">
@@ -152,9 +152,9 @@ const Home = () => {
 
       {/* ════════ FOOTER ════════ */}
       <footer className="home-footer">
-        <span className="footer-brand">Hawk</span>
+        <span className="footer-brand">ClearLane</span>
         <span className="footer-copy">
-          © 2026 Hawk · Traffic Violation Reporting
+          © 2026 ClearLane · Traffic Violation Reporting
         </span>
       </footer>
     </>

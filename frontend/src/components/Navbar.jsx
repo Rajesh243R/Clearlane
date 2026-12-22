@@ -24,7 +24,7 @@ const Navbar = () => {
       <div className="navbar-left">
         {/* LOGO */}
         <span className="logo" onClick={() => navigate("/home")}>
-          Hawk
+          ClearLane
         </span>
 
         <Link to="/dashboard" className="nav-link">

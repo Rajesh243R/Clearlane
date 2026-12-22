@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import API from "../api/api";
 import Navbar from "../components/Navbar.jsx";
 import "../styles/detect.css";
@@ -14,9 +14,107 @@ const DetectViolation = () => {
   /* ---- Results ---- */
   const [result,        setResult]        = useState(null);
   const [allViolations, setAllViolations] = useState([]);
+  const [evidenceImage, setEvidenceImage] = useState("");
+  const [evidenceFileName, setEvidenceFileName] = useState("");
+  const [evidenceError, setEvidenceError] = useState("");
+  const [cameraError, setCameraError] = useState("");
+  const [cameraStream, setCameraStream] = useState(null);
+  const videoRef = useRef(null);
 
   /* ---- Loading ---- */
   const [manualLoading, setManualLoading] = useState(false);
+
+  useEffect(() => {
+    if (cameraStream && videoRef.current) {
+      videoRef.current.srcObject = cameraStream;
+    }
+
+    return () => {
+      cameraStream?.getTracks().forEach((track) => track.stop());
+    };
+  }, [cameraStream]);
+
+  const startCamera = async () => {
+    setCameraError("");
+
+    if (!navigator.mediaDevices?.getUserMedia) {
+      setCameraError("Camera access is not available in this browser.");
+      return;
+    }
+
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { ideal: "environment" } },
+        audio: false,
+      });
+      setCameraStream(stream);
+    } catch (error) {
+      console.error("Could not access the camera:", error);
+      setCameraError("Camera access was denied or no camera is available.");
+    }
+  };
+
+  const captureImage = () => {
+    const video = videoRef.current;
+    if (!video?.videoWidth || !video?.videoHeight) {
+      setCameraError("The camera is not ready yet. Please try again.");
+      return;
+    }
+
+    const canvas = document.createElement("canvas");
+    const scale = Math.min(1, 1920 / Math.max(video.videoWidth, video.videoHeight));
+    canvas.width = Math.round(video.videoWidth * scale);
+    canvas.height = Math.round(video.videoHeight * scale);
+    const context = canvas.getContext("2d");
+    if (!context) {
+      setCameraError("Could not capture an image from the camera.");
+      return;
+    }
+
+    context.drawImage(video, 0, 0, canvas.width, canvas.height);
+    const image = canvas.toDataURL("image/jpeg", 0.8);
+    if (image.length > 5_600_000) {
+      setCameraError("Captured image exceeds 4 MB. Please try again.");
+      return;
+    }
+    setEvidenceImage(image);
+    setEvidenceFileName("Camera capture");
+    setCameraStream(null);
+    setCameraError("");
+    setEvidenceError("");
+  };
+
+  const selectEvidence = (event) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+
+    setEvidenceError("");
+    if (!file.type.startsWith("image/")) {
+      setEvidenceError("Choose an image file.");
+      return;
+    }
+    if (file.size > 4 * 1024 * 1024) {
+      setEvidenceError("Image files must be 4 MB or smaller.");
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      setEvidenceImage(reader.result);
+      setEvidenceFileName(file.name);
+      setCameraStream(null);
+      setCameraError("");
+    };
+    reader.onerror = () => setEvidenceError("Could not read the selected image.");
+    reader.readAsDataURL(file);
+  };
+
+  const removeEvidence = () => {
+    setEvidenceImage("");
+    setEvidenceFileName("");
+    setEvidenceError("");
+  };
 
   const submitViolation = async (e) => {
     e.preventDefault();
@@ -29,6 +127,7 @@ const DetectViolation = () => {
         signalJumped,
         helmetWorn: vehicleType === "bike" ? helmetWorn : false,
         location: "Main Junction",
+        imageUrl: evidenceImage,
       });
       setResult(res.data);
       fetchAllViolations();
@@ -139,6 +238,57 @@ const DetectViolation = () => {
                     <span>⛑️ Helmet Worn</span>
                   </label>
                 )}
+
+                <div className="evidence-field">
+                  <label className="input-label">Photo Evidence (optional)</label>
+                  <div className="evidence-actions">
+                    <button
+                      type="button"
+                      className="evidence-button"
+                      onClick={cameraStream ? captureImage : startCamera}
+                    >
+                      {cameraStream ? "Capture photo" : "Open camera"}
+                    </button>
+                    {cameraStream && (
+                      <button
+                        type="button"
+                        className="evidence-button"
+                        onClick={() => setCameraStream(null)}
+                      >
+                        Stop camera
+                      </button>
+                    )}
+                    <label className="evidence-button evidence-upload">
+                      Upload image
+                      <input
+                        type="file"
+                        accept="image/*"
+                        capture="environment"
+                        onChange={selectEvidence}
+                      />
+                    </label>
+                  </div>
+                  <p className="evidence-help">Image files up to 4 MB</p>
+
+                  {cameraStream && (
+                    <div className="evidence-preview">
+                      <video ref={videoRef} autoPlay playsInline muted />
+                    </div>
+                  )}
+                  {evidenceImage && (
+                    <div className="evidence-preview">
+                      <img src={evidenceImage} alt="Selected violation evidence" />
+                      <div className="evidence-preview-footer">
+                        <span>{evidenceFileName}</span>
+                        <button type="button" onClick={removeEvidence}>
+                          Remove
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                  {cameraError && <p className="evidence-error">{cameraError}</p>}
+                  {evidenceError && <p className="evidence-error">{evidenceError}</p>}
+                </div>
 
                 <button
                   type="submit"

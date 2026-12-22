@@ -28,10 +28,10 @@ const Register = () => {
       <div className="auth-card">
 
         {/* Brand */}
-        <div className="auth-brand">Hawk</div>
+        <div className="auth-brand">ClearLane</div>
 
         <h2>Create account</h2>
-        <p className="auth-sub">Join the Hawk monitoring platform</p>
+        <p className="auth-sub">Join the ClearLane monitoring platform</p>
 
         <form onSubmit={handleRegister}>
           <div className="input-group">

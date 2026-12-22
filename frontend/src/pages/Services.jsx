@@ -57,7 +57,7 @@ const Services = () => {
 
           {/* ════════ LEFT SIDEBAR ════════ */}
           <aside className="services-sidebar">
-            <div className="services-brand">Hawk</div>
+            <div className="services-brand">ClearLane</div>
 
             <h2 className="services-sidebar-title">
               Request Traffic Authority Services

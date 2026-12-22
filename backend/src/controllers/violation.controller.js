@@ -31,7 +31,15 @@ Safety Note: Please follow traffic rules and drive safely.
 
 export const detectViolation = async (req, res) => {
   try {
-    const { vehicleType, vehicleNumber, speed, signalJumped, helmetWorn, location } = req.body;
+    const {
+      vehicleType,
+      vehicleNumber,
+      speed,
+      signalJumped,
+      helmetWorn,
+      location,
+      imageUrl,
+    } = req.body;
 
     let violationType = "No Violation";
     let fineAmount = 0;
@@ -95,7 +103,7 @@ Provide 1 safety recommendation.
       violationType,
       location,
       fineAmount,
-      imageUrl: ""
+      imageUrl: imageUrl || ""
     });
 
     res.json({
