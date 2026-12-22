@@ -2,7 +2,8 @@ import dotenv from "dotenv";
 dotenv.config();
 
 import { GoogleGenAI } from "@google/genai";
-import Violation from "../models/violation.model.js";
+
+const violations = [];
 
 const ai = process.env.GEMINI_API_KEY
   ? new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY })
@@ -31,7 +32,7 @@ Safety Note: Please follow traffic rules and drive safely.
 
 export const detectViolation = async (req, res) => {
   try {
-    const { vehicleType, vehicleNumber, speed, signalJumped, helmetWorn, location } = req.body;
+    const { vehicleType, vehicleNumber, speed, signalJumped, helmetWorn, location, imageUrl } = req.body;
 
     let violationType = "No Violation";
     let fineAmount = 0;
@@ -90,13 +91,16 @@ Provide 1 safety recommendation.
       }
     }
 
-    const violation = await Violation.create({
+    const violation = {
+      _id: String(violations.length + 1),
       vehicleNumber,
       violationType,
       location,
       fineAmount,
-      imageUrl: ""
-    });
+      imageUrl: imageUrl || "",
+      detectedAt: new Date()
+    };
+    violations.unshift(violation);
 
     res.json({
       message: "Violation detected",
@@ -117,16 +121,12 @@ Provide 1 safety recommendation.
 // Dashboard API
 export const getAllViolations = async (req, res) => {
   try {
-
-    const violations = await Violation.find().sort({ detectedAt: -1 });
-
     res.json({
       message: "Violations fetched successfully",
       data: violations
     });
 
   } catch (error) {
-    console.error("Failed to fetch violations:", error);
 
     res.status(500).json({
       message: "Failed to fetch violations"

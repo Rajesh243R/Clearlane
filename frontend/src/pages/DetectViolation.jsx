@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import API from "../api/api";
 import Navbar from "../components/Navbar.jsx";
 import "../styles/detect.css";
@@ -18,6 +18,76 @@ const DetectViolation = () => {
   /* ---- Loading ---- */
   const [manualLoading, setManualLoading] = useState(false);
 
+  /* ---- Camera ---- */
+  const videoRef = useRef(null);
+  const streamRef = useRef(null);
+  const [cameraActive, setCameraActive] = useState(false);
+  const [cameraError, setCameraError] = useState("");
+  const [capturedImage, setCapturedImage] = useState("");
+
+  const handleEvidenceUpload = (event) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+      setCameraError("Please select an image file.");
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      setCapturedImage(String(reader.result));
+      setCameraError("");
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const stopCamera = () => {
+    streamRef.current?.getTracks().forEach((track) => track.stop());
+    streamRef.current = null;
+    setCameraActive(false);
+  };
+
+  const startCamera = async () => {
+    setCameraError("");
+
+    if (!navigator.mediaDevices?.getUserMedia) {
+      setCameraError("Camera access is not supported by this browser.");
+      return;
+    }
+
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: "environment" },
+        audio: false,
+      });
+      streamRef.current = stream;
+      if (videoRef.current) {
+        videoRef.current.srcObject = stream;
+      }
+      setCameraActive(true);
+    } catch (error) {
+      setCameraError(
+        error.name === "NotAllowedError"
+          ? "Camera permission was denied. Allow camera access and try again."
+          : "Unable to access the camera."
+      );
+      setCameraActive(false);
+    }
+  };
+
+  const capturePhoto = () => {
+    const video = videoRef.current;
+    if (!video || !video.videoWidth || !video.videoHeight) return;
+
+    const canvas = document.createElement("canvas");
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    const context = canvas.getContext("2d");
+    context.drawImage(video, 0, 0, canvas.width, canvas.height);
+    setCapturedImage(canvas.toDataURL("image/jpeg", 0.85));
+  };
+
   const submitViolation = async (e) => {
     e.preventDefault();
     setManualLoading(true);
@@ -29,6 +99,7 @@ const DetectViolation = () => {
         signalJumped,
         helmetWorn: vehicleType === "bike" ? helmetWorn : false,
         location: "Main Junction",
+        imageUrl: capturedImage,
       });
       setResult(res.data);
       fetchAllViolations();
@@ -57,6 +128,10 @@ const DetectViolation = () => {
 
   useEffect(() => { fetchAllViolations(); }, []);
 
+  useEffect(() => () => {
+    streamRef.current?.getTracks().forEach((track) => track.stop());
+  }, []);
+
   return (
     <>
       <Navbar />
@@ -81,6 +156,64 @@ const DetectViolation = () => {
             </div>
 
             <div className="detect-panel-body">
+              <div className="camera-section">
+                <div className="camera-preview">
+                  <video
+                    ref={videoRef}
+                    autoPlay
+                    playsInline
+                    muted
+                    className={cameraActive ? "camera-video active" : "camera-video"}
+                  />
+                  {capturedImage && (
+                    <img
+                      src={capturedImage}
+                      alt="Captured violation evidence"
+                      className="camera-capture"
+                    />
+                  )}
+                  {!cameraActive && !capturedImage && (
+                    <div className="camera-placeholder">Camera preview</div>
+                  )}
+                </div>
+
+                <div className="camera-actions">
+                  {!cameraActive ? (
+                    <button type="button" className="camera-btn" onClick={startCamera}>
+                      Start Camera
+                    </button>
+                  ) : (
+                    <>
+                      <button type="button" className="camera-btn" onClick={capturePhoto}>
+                        Capture Photo
+                      </button>
+                      <button type="button" className="camera-btn secondary" onClick={stopCamera}>
+                        Stop Camera
+                      </button>
+                    </>
+                  )}
+                  {capturedImage && (
+                    <button
+                      type="button"
+                      className="camera-btn secondary"
+                      onClick={() => setCapturedImage("")}
+                    >
+                      Remove Capture
+                    </button>
+                  )}
+                  <label className="camera-btn secondary camera-upload-label">
+                    Upload Evidence
+                    <input
+                      type="file"
+                      accept="image/*"
+                      capture="environment"
+                      onChange={handleEvidenceUpload}
+                    />
+                  </label>
+                </div>
+                {cameraError && <div className="camera-error">{cameraError}</div>}
+              </div>
+
               <form className="detect-form" onSubmit={submitViolation}>
 
                 <div className="input-group">
