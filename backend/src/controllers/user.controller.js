@@ -19,20 +19,6 @@ const register = async (req, res) => {
       .json({ message: "All fields are required" });
   }
 
-  if (
-    typeof password !== "string" ||
-    password.length < 8 ||
-    !/[0-9]/.test(password) ||
-    !/[^A-Za-z0-9]/.test(password)
-  ) {
-    return res
-      .status(httpStatus.BAD_REQUEST)
-      .json({
-        message:
-          "Password must be at least 8 characters and include a number and a special symbol"
-      });
-  }
-
   if (findUserByEmail(email)) {
     return res
       .status(httpStatus.CONFLICT)
