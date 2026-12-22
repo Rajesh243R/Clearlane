@@ -6,6 +6,7 @@ import Dashboard from "./pages/Dashboard.jsx";
 import DetectViolation from "./pages/DetectViolation.jsx";
 import Services from "./pages/Services.jsx";
 import Penalties from "./pages/Penalties.jsx";
+import Admin from "./pages/Admin.jsx";
 
 function App() {
   return (
@@ -18,6 +19,7 @@ function App() {
         <Route path="/detect" element={<DetectViolation />} />
         <Route path="/services" element={<Services />} />
         <Route path="/penalties" element={<Penalties />} />
+        <Route path="/admin" element={<Admin />} />
       </Routes>
     </BrowserRouter>
   );
