@@ -1,11 +1,11 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
-import Login from "./pages/Login";
-import Register from "./pages/Register";
-import Home from "./pages/Home";
-import Dashboard from "./pages/Dashboard";
-import DetectViolation from "./pages/DetectViolation";
-import Services from "./pages/Services";
-import Penalties from "./pages/Penalties";
+import Login from "./pages/Login.jsx";
+import Register from "./pages/Register.jsx";
+import Home from "./pages/Home.jsx";
+import Dashboard from "./pages/Dashboard.jsx";
+import DetectViolation from "./pages/DetectViolation.jsx";
+import Services from "./pages/Services.jsx";
+import Penalties from "./pages/Penalties.jsx";
 
 function App() {
   return (

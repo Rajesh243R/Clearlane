@@ -4,10 +4,30 @@ dotenv.config();
 import { GoogleGenAI } from "@google/genai";
 import Violation from "../models/violation.model.js";
 
-// Gemini client
-const ai = new GoogleGenAI({
-  apiKey: process.env.GEMINI_API_KEY
-});
+const ai = process.env.GEMINI_API_KEY
+  ? new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY })
+  : null;
+
+const createFallbackReport = ({
+  vehicleNumber,
+  vehicleType,
+  location,
+  violationType,
+  speed,
+  fineAmount
+}) => `
+TRAFFIC VIOLATION REPORT
+
+Vehicle Number: ${vehicleNumber}
+Vehicle Type: ${vehicleType}
+Location: ${location}
+
+Violation: ${violationType}
+Detected Speed: ${speed} km/h
+Fine Amount: ₹${fineAmount}
+
+Safety Note: Please follow traffic rules and drive safely.
+`;
 
 export const detectViolation = async (req, res) => {
   try {
@@ -45,35 +65,29 @@ Fine: ₹${fineAmount}
 Provide 1 safety recommendation.
 `;
 
-    let report;
+    let report = createFallbackReport({
+      vehicleNumber,
+      vehicleType,
+      location,
+      violationType,
+      speed,
+      fineAmount
+    });
 
-    try {
-      const response = await ai.models.generateContent({
-        model: "gemini-3-flash-preview",
-        contents: prompt
-      });
+    if (ai) {
+      try {
+        const response = await ai.models.generateContent({
+          model: "gemini-3-flash-preview",
+          contents: prompt
+        });
 
-      report =
-        response.text ||
-        response.candidates?.[0]?.content?.parts?.[0]?.text;
-
-    } catch (err) {
-      console.log("Gemini fallback used");
-
-      // fallback report
-      report = `
-TRAFFIC VIOLATION REPORT
-
-Vehicle Number: ${vehicleNumber}
-Vehicle Type: ${vehicleType}
-Location: ${location}
-
-Violation: ${violationType}
-Detected Speed: ${speed} km/h
-Fine Amount: ₹${fineAmount}
-
-Safety Note: Please follow traffic rules and drive safely.
-`;
+        report =
+          response.text ||
+          response.candidates?.[0]?.content?.parts?.[0]?.text ||
+          report;
+      } catch (error) {
+        console.error("Gemini report generation failed; using fallback:", error);
+      }
     }
 
     // Save violation in MongoDB (model unchanged)
