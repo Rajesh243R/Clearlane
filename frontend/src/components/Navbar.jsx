@@ -47,6 +47,10 @@ const Navbar = () => {
         <Link to="/admin" className="nav-link">
           Admin
         </Link>
+
+        <Link to="/payment" className="nav-link">
+          Pay Fine
+        </Link>
       </div>
 
       <button className="logout-btn" onClick={logout}>
