@@ -16,8 +16,8 @@ const Register = () => {
       await API.post("/users/register", { name, email, password });
       alert("Registration successful");
       window.location.href = "/";
-    } catch {
-      alert("User already exists or error occurred");
+    } catch (error) {
+      alert(error.response?.data?.message || "Registration failed");
     } finally {
       setLoading(false);
     }
@@ -66,9 +66,14 @@ const Register = () => {
               placeholder="••••••••"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
+              minLength={8}
+              pattern="(?=.*[0-9])(?=.*[^A-Za-z0-9]).{8,}"
+              title="Use at least 8 characters, including a number and a special symbol."
               required
             />
-            <p className="auth-hint">Minimum 8 characters recommended</p>
+            <p className="auth-hint">
+              At least 8 characters, including a number and a special symbol.
+            </p>
           </div>
 
           <button

@@ -5,6 +5,7 @@ ClearLane is a traffic violation recording and reporting application. Officers c
 ## Features
 
 - User registration and sign-in
+- Registration passwords must be at least 8 characters and include a number and a special symbol
 - Manual checks for speeding, signal jumping, and missing motorcycle helmets
 - Optional camera-captured or uploaded image evidence on violation records (4 MB image limit)
 - Violation history and dashboard totals
