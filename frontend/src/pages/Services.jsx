@@ -1,6 +1,6 @@
 import { useState } from "react";
-import Navbar from "../components/Navbar";
-import emailjs from "@emailjs/browser";
+import Navbar from "../components/Navbar.jsx";
+import API from "../api/api";
 import "../styles/services.css";
 
 const SERVICE_OPTIONS = [
@@ -21,6 +21,7 @@ const Services = () => {
   const [serviceType,  setServiceType]  = useState("");
   const [description,  setDescription]  = useState("");
   const [status,       setStatus]       = useState("");
+  const [submitting,   setSubmitting]   = useState(false);
 
   const submitRequest = async (e) => {
     e.preventDefault();
@@ -31,25 +32,19 @@ const Services = () => {
     }
 
     setStatus("Sending request…");
+    setSubmitting(true);
 
     try {
-      await emailjs.send(
-        "service_wp5wgeb",
-        "template_hfsfdjl",
-        {
-          location: serviceType,
-          message:  description,
-          time:     new Date().toLocaleString(),
-        },
-        "xlqDm8-BQ5OaquPOh"
-      );
+      await API.post("/services/request", { serviceType, description });
 
       setStatus("✅ Service request sent successfully.");
       setServiceType("");
       setDescription("");
     } catch (error) {
-      console.error("EmailJS Error:", error);
+      console.error("Service request failed:", error);
       setStatus("❌ Failed to send request");
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -147,8 +142,9 @@ const Services = () => {
                   type="submit"
                   className="se-btn-primary"
                   style={{ marginTop: 6 }}
+                  disabled={submitting}
                 >
-                  📤 Submit Request
+                  {submitting ? "Sending request…" : "📤 Submit Request"}
                 </button>
 
               </form>

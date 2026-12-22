@@ -1,14 +1,27 @@
 import createTransporter from "../config/mailConfig.js";
 
+const escapeHtml = (value) =>
+  value.replace(/[&<>"']/g, (character) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;",
+  })[character]);
+
 export const requestPoliceService = async (req, res) => {
   try {
-    console.log("REQ BODY 👉", req.body);
+    const serviceType = req.body?.serviceType ?? req.body?.location;
+    const description = req.body?.description ?? req.body?.message;
 
-    const { location, message } = req.body || {};
-
-    if (!location || !message) {
+    if (
+      typeof serviceType !== "string" ||
+      !serviceType.trim() ||
+      typeof description !== "string" ||
+      !description.trim()
+    ) {
       return res.status(400).json({
-        message: "Location and message are required",
+        message: "Service type and description are required",
       });
     }
 
@@ -20,8 +33,8 @@ export const requestPoliceService = async (req, res) => {
       subject: "🚓 SmartEye Service Request",
       html: `
         <h2>🚨Service Requested</h2>
-        <p><b>📍 Service:</b> ${location}</p>
-        <p><b>📝 Message:</b> ${message}</p>
+        <p><b>📍 Service:</b> ${escapeHtml(serviceType.trim())}</p>
+        <p><b>📝 Message:</b> ${escapeHtml(description.trim())}</p>
         <p><b>⏰ Time:</b> ${new Date().toLocaleString()}</p>
       `,
     });

@@ -1,12 +1,22 @@
 import { Link, useNavigate } from "react-router-dom";
+import API from "../api/api";
 import "../styles/navbar.css";
 
 const Navbar = () => {
   const navigate = useNavigate();
 
-  const logout = () => {
-    localStorage.removeItem("token");
-    navigate("/");
+  const logout = async () => {
+    try {
+      if (localStorage.getItem("token")) {
+        await API.post("/users/logout");
+      }
+    } catch (error) {
+      console.error("Failed to invalidate session:", error);
+      alert("Could not invalidate your session on the server. You have been signed out on this device.");
+    } finally {
+      localStorage.removeItem("token");
+      navigate("/");
+    }
   };
 
   return (

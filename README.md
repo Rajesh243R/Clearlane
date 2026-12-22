@@ -20,7 +20,7 @@ Video-based detection is not included.
 - **React 19** — single-page web application
 - **Mongoose** — MongoDB models and database connection
 
-The frontend uses React Router, Axios, and regular CSS. The backend also uses `bcryptjs` for password hashing. Service requests from the web form use EmailJS.
+The frontend uses React Router, Axios, and regular CSS. The backend also uses `bcryptjs` for password hashing. Service requests are sent to the backend, which emails them using the configured email account.
 
 ## Project structure
 
@@ -103,10 +103,10 @@ The React development server opens at `http://localhost:3000` and uses the local
 | `MONGO_URI` | MongoDB connection string; required |
 | `JWT_SECRET` | Reserved; the current login flow uses a generated database token instead of JWT |
 | `GEMINI_API_KEY` | Optional key for Gemini report generation |
-| `EMAIL_USER` | Gmail account used by the optional backend email route |
-| `EMAIL_PASS` | Gmail app password used by the optional backend email route |
+| `EMAIL_USER` | Gmail account used to send service-request emails |
+| `EMAIL_PASS` | Gmail app password used to send service-request emails |
 
-The service-request form in the frontend currently sends requests through EmailJS. Configure its EmailJS integration for your deployment. The backend also exposes a separate email-request endpoint that uses `EMAIL_USER` and `EMAIL_PASS`.
+The service-request form uses the backend email endpoint. Configure `EMAIL_USER` and `EMAIL_PASS` in `backend/.env` for your deployment.
 
 ## API routes
 
@@ -117,11 +117,13 @@ All API routes are served by the Express backend:
 | `GET` | `/home` | Backend health check |
 | `POST` | `/api/users/register` | Register a user |
 | `POST` | `/api/users/login` | Sign in and receive a token |
-| `GET` | `/api/users/logout?token=...` | Sign out |
+| `POST` | `/api/users/logout` | Sign out and invalidate the current token |
 | `GET` | `/api/users/profile?token=...` | Read the signed-in user's profile |
 | `POST` | `/api/violations/detect` | Check and save a manually entered violation |
 | `GET` | `/api/violations/all` | List saved violations |
 | `POST` | `/api/services/request` | Send a service request using backend email settings |
+
+The legacy `GET /api/users/logout?token=...` endpoint remains supported.
 
 Example violation request:
 

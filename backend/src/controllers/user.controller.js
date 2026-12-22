@@ -94,7 +94,16 @@ const login = async (req, res) => {
  * LOGOUT USER
  */
 const logout = async (req, res) => {
-  const { token } = req.query;
+  const authorization = req.get("Authorization");
+  const token = authorization?.startsWith("Bearer ")
+    ? authorization.slice(7)
+    : authorization || req.query.token;
+
+  if (!token) {
+    return res
+      .status(httpStatus.UNAUTHORIZED)
+      .json({ message: "Invalid token" });
+  }
 
   try {
     const user = await User.findOne({ token });

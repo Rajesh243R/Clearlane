@@ -25,6 +25,7 @@ router.post("/login", login);
  * @desc    Logout user (token based)
  */
 router.get("/logout", logout);
+router.post("/logout", logout);
 
 /**
  * @route   GET /api/users/profile
