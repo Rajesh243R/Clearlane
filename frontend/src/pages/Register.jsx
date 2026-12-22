@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import API from "../api/api";
 import "../styles/auth.css";
 
@@ -9,6 +9,7 @@ const Register = () => {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+  const navigate = useNavigate();
 
   const handleRegister = async (e) => {
     e.preventDefault();
@@ -16,7 +17,7 @@ const Register = () => {
     try {
       await API.post("/users/register", { name, email, password });
       alert("Registration successful");
-      window.location.href = "/";
+      navigate("/");
     } catch (error) {
       alert(error.response?.data?.message || "Registration failed");
     } finally {

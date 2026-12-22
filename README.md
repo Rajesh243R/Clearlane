@@ -7,6 +7,7 @@ ClearLane is a traffic violation recording and reporting application. Officers c
 - User registration and sign-in
 - Registration passwords must be at least 8 characters and include a number and a special symbol
 - Manual checks for speeding, signal jumping, and missing motorcycle helmets
+- Multiple simultaneous violation checks with server-calculated combined fines
 - Optional camera-captured or uploaded image evidence on violation records (4 MB image limit)
 - On-device OCR to read Indian vehicle plates from evidence images; recognized numbers must be reviewed before submission
 - MongoDB-backed user accounts with an administrator role and protected operations records
@@ -16,6 +17,8 @@ ClearLane is a traffic violation recording and reporting application. Officers c
 - Optional Gemini-generated text report when a Gemini API key is configured
 
 Automated video-based detection is not included.
+
+Detection records speeding over 80 km/h (₹1,000), signal jumping (₹1,500), no helmet (₹1,000), drunken driving (₹10,000), driving without a license (₹5,000), mobile use while driving (₹5,000), no seat belt (₹1,000), no insurance (₹2,000), minor driving (₹25,000), and blocking emergency vehicles (₹10,000). Multiple selected fines are added together. Confirm applicable local penalties before issuing a citation.
 
 ## MERN stack
 

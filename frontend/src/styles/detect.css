@@ -233,6 +233,74 @@
   font-weight: 500;
 }
 
+.detect-checkbox-row strong {
+  margin-left: auto;
+  color: var(--text);
+  font-family: 'DM Mono', monospace;
+  font-size: 12px;
+}
+
+.additional-violations {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.additional-violations-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.additional-violations-heading > span:last-child {
+  color: var(--text-3);
+  font-size: 11px;
+}
+
+.assessment-summary {
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+}
+
+.assessment-summary h3 {
+  margin: 0 0 10px;
+  color: var(--text);
+  font-size: 13px;
+}
+
+.assessment-summary > p {
+  margin: 0;
+  color: var(--text-3);
+  font-size: 12px;
+}
+
+.assessment-row,
+.assessment-total {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 0;
+  color: var(--text-2);
+  font-size: 12px;
+}
+
+.assessment-row strong,
+.assessment-total strong {
+  color: var(--text);
+  font-family: 'DM Mono', monospace;
+}
+
+.assessment-total {
+  margin-top: 4px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+  color: var(--text);
+  font-weight: 700;
+}
+
 /* Photo evidence */
 .evidence-field {
   display: flex;

@@ -52,7 +52,12 @@ const register = async (req, res) => {
 const login = async (req, res) => {
   const { email, password } = req.body || {};
 
-  if (typeof email !== "string" || typeof password !== "string") {
+  if (
+    typeof email !== "string" ||
+    !email.trim() ||
+    typeof password !== "string" ||
+    !password
+  ) {
     return res
       .status(httpStatus.BAD_REQUEST)
       .json({ message: "Please provide email and password" });
@@ -87,7 +92,11 @@ const login = async (req, res) => {
 
 const logout = async (req, res) => {
   try {
-    const user = req.user || await User.findOne({ token: req.query.token }).select("+token");
+    const queryToken =
+      typeof req.query.token === "string" && req.query.token.trim()
+        ? req.query.token.trim()
+        : null;
+    const user = req.user || (queryToken ? await User.findOne({ token: queryToken }).select("+token") : null);
     if (!user) {
       return res
         .status(httpStatus.UNAUTHORIZED)

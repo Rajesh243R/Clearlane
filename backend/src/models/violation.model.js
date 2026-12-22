@@ -11,6 +11,10 @@ const violationSchema = new mongoose.Schema({
     type: String,
     required: true,
   },
+  violationTypes: {
+    type: [String],
+    default: [],
+  },
   imageUrl: {
     type: String,
     default: "",

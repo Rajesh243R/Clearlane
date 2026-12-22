@@ -2,8 +2,12 @@ import User from "../models/user.model.js";
 
 const readToken = (req) => {
   const authorization = req.get("Authorization");
-  if (authorization?.startsWith("Bearer ")) return authorization.slice(7);
-  return authorization || req.query.token;
+  const candidate = authorization?.startsWith("Bearer ")
+    ? authorization.slice(7)
+    : authorization || req.query.token;
+  return typeof candidate === "string" && candidate.trim()
+    ? candidate.trim()
+    : "";
 };
 
 export const authenticate = async (req, res, next) => {

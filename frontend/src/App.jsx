@@ -15,11 +15,46 @@ function App() {
       <Routes>
         <Route path="/" element={<Login />} />
         <Route path="/register" element={<Register />} />
-         <Route path="/home" element={<Home />} />
-        <Route path="/dashboard" element={<Dashboard />} />
-        <Route path="/detect" element={<DetectViolation />} />
-        <Route path="/services" element={<Services />} />
-        <Route path="/penalties" element={<Penalties />} />
+        <Route
+          path="/home"
+          element={
+            <ProtectedRoute>
+              <Home />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/dashboard"
+          element={
+            <ProtectedRoute>
+              <Dashboard />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/detect"
+          element={
+            <ProtectedRoute>
+              <DetectViolation />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/services"
+          element={
+            <ProtectedRoute>
+              <Services />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/penalties"
+          element={
+            <ProtectedRoute>
+              <Penalties />
+            </ProtectedRoute>
+          }
+        />
         <Route
           path="/admin"
           element={
