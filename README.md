@@ -145,8 +145,8 @@ The violation endpoint applies the project's current rules: speed above 80 km/h 
 Production builds currently use the existing hosted API URL configured in `frontend/src/environment.js`. Update that URL to your own deployed Express API before deploying Hawk separately.
 
 ## Contributions
-Haneesree
-Rajesh
-Midhun
-Revathi pathi
-Sushanth
+Haneesree,
+Rajesh,
+Midhun,
+Revathi pathi,
+Sushanth,
