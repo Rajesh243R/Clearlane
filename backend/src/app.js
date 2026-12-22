@@ -13,6 +13,7 @@ dotenv.config({
 // Import routes AFTER dotenv loads
 import userRoutes from "./routes/user.routes.js";
 import violationRoutes from "./routes/violation.routes.js";
+import paymentRoutes from "./routes/payment.routes.js";
 import serviceRoutes from "./routes/service.routes.js";
 
 const app = express();
@@ -29,6 +30,7 @@ app.get("/home", (req, res) => {
 // Routes
 app.use("/api/users", userRoutes);
 app.use("/api/violations", violationRoutes);
+app.use("/api/payments", paymentRoutes);
 app.use("/api/services", serviceRoutes);
 
 const startServer = async () => {

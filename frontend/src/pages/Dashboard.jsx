@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import API from "../api/api";
 import Navbar from "../components/Navbar.jsx";
+import ViolationPayment from "../components/ViolationPayment.jsx";
 import "../styles/dashboard.css";
 
 const Dashboard = () => {
@@ -128,13 +129,14 @@ const Dashboard = () => {
                   <th>Violation Type</th>
                   <th>Location</th>
                   <th>Fine Amount</th>
+                  <th>Payment</th>
                 </tr>
               </thead>
 
               <tbody>
                 {violations.length === 0 ? (
                   <tr>
-                    <td colSpan="4" className="empty">
+                    <td colSpan="5" className="empty">
                       No violations found
                     </td>
                   </tr>
@@ -152,6 +154,9 @@ const Dashboard = () => {
                       <td>{v.location}</td>
 
                       <td>₹{v.fineAmount}</td>
+                      <td>
+                        <ViolationPayment violation={v} onPaid={fetchViolations} />
+                      </td>
                     </tr>
                   ))
                 )}

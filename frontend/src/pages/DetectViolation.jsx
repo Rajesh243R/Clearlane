@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { createWorker } from "tesseract.js";
 import API from "../api/api";
 import Navbar from "../components/Navbar.jsx";
+import ViolationPayment from "../components/ViolationPayment.jsx";
 import { extractIndianLicensePlate } from "../utils/licensePlate";
 import {
   ADDITIONAL_VIOLATION_OPTIONS,
@@ -193,6 +194,7 @@ const DetectViolation = () => {
         vehicleNumber: item.vehicleNumber,
         violationType: item.violationType,
         fineAmount:    item.fineAmount,
+        paymentStatus: item.paymentStatus,
         detectedAt:    item.detectedAt,
         imageUrl:      item.imageUrl,
       }));
@@ -456,6 +458,10 @@ const DetectViolation = () => {
                         ? new Date(item.detectedAt).toLocaleString()
                         : "—"}
                     </span>
+                    <ViolationPayment
+                      violation={item}
+                      onPaid={fetchAllViolations}
+                    />
                   </div>
 
                   {/* Evidence image */}
