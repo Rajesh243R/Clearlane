@@ -151,6 +151,8 @@ npm start
 
 The React development server opens at `http://localhost:3000` and uses the local API at `http://localhost:5000`. Set `REACT_APP_API_URL` before starting the frontend to use a different API address.
 
+To test from another device on the same Wi-Fi network, start both servers on the host computer and open `http://<host-LAN-IP>:3000` on the other device. Development and production builds opened on a private LAN address use that same host for API requests; public deployments continue to use the configured hosted API. The backend must be reachable on port `5000`. Allow inbound connections to ports `3000` and `5000` on the private network in the host computer's firewall if prompted. Each device must sign in, and payment status is shared through the configured MongoDB database.
+
 Plate OCR runs in the browser using Tesseract.js; the selected image is not uploaded for OCR. The image is uploaded only when saving the violation as evidence.
 
 ## Environment variables
@@ -164,12 +166,15 @@ Plate OCR runs in the browser using Tesseract.js; the selected image is not uplo
 | `GEMINI_API_KEY` | Optional key for Gemini report generation |
 | `EMAIL_USER` | Gmail account used to send service-request emails |
 | `EMAIL_PASS` | Gmail app password used to send service-request emails |
+| `PAYMENT_MODE` | Optional gateway mode: `fake` for development only, or `razorpay` with test keys. If omitted, development uses Razorpay when valid keys are configured and otherwise uses the demo gateway; production never uses the demo gateway. |
 | `RAZORPAY_KEY_ID` | Razorpay test-mode key ID (must start with `rzp_test_`) |
 | `RAZORPAY_KEY_SECRET` | Razorpay test-mode key secret; keep it only in `backend/.env` |
 
 The service-request form uses the backend email endpoint. Configure `EMAIL_USER` and `EMAIL_PASS` in `backend/.env` for your deployment.
 
-To enable test payments, create test-mode API keys in the Razorpay dashboard and add them to `backend/.env`. Never commit or share the key secret. The backend creates orders using the saved fine amount and marks a violation paid only after validating Razorpay's checkout signature and confirming that the payment is captured. Test-mode checkout does not charge real money.
+To test payments without external API keys, leave `RAZORPAY_KEY_ID` / `RAZORPAY_KEY_SECRET` unset in development or set `PAYMENT_MODE=fake` in `backend/.env`. ClearLane will open a clearly labeled simulated checkout modal that lets you simulate either a successful or failed payment without charging real money. The backend rejects fake payments in production.
+
+To enable Razorpay test payments instead, create test-mode API keys in the Razorpay dashboard, add them to `backend/.env`, and set `PAYMENT_MODE=razorpay`. Never commit or share the key secret. The backend creates orders using the saved fine amount and marks a violation paid only after validating Razorpay's checkout signature and confirming that the payment is captured. Test-mode checkout does not charge real money.
 
 ## API routes
 

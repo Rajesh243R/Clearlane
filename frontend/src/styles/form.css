@@ -95,6 +95,26 @@
   background: var(--surface-3);
 }
 
+.login-stat:nth-child(1):hover {
+  border-color: #b91c1c;
+  background: #b91c1c;
+}
+
+.login-stat:nth-child(2):hover {
+  border-color: #a16207;
+  background: #a16207;
+}
+
+.login-stat:nth-child(3):hover {
+  border-color: #15803d;
+  background: #15803d;
+}
+
+.login-stat:hover .login-stat-text strong,
+.login-stat:hover .login-stat-text span {
+  color: #fff;
+}
+
 .login-stat-icon {
   font-size: 20px;
   width: 40px;
