@@ -242,6 +242,25 @@
   text-overflow: ellipsis;
 }
 
+.payment-selected-action,
+.payment-summary-action {
+  margin-top: 14px;
+}
+
+.payment-summary-action .violation-payment,
+.payment-selected-action .violation-payment {
+  width: 100%;
+}
+
+.payment-summary-action .payment-button,
+.payment-selected-action .payment-button {
+  width: 100%;
+}
+
+.payment-paid-label {
+  color: #16a34a;
+}
+
 .payment-method-heading {
   margin-top: 28px;
   padding-top: 22px;
