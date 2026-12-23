@@ -1,223 +1,200 @@
 # ClearLane
 
-ClearLane is a traffic violation recording and reporting application. Officers can enter vehicle details, check common violations, attach camera snapshots or uploaded image evidence, save records to MongoDB, and review them in a dashboard.
+ClearLane is a web application for recording traffic violations, calculating fines, attaching evidence, and reviewing records in a dashboard. It includes a React frontend and an Express API backed by MongoDB.
+
+> **Important:** Fine amounts and thresholds are application defaults, not legal advice. Verify current local regulations before issuing citations.
 
 ## Features
 
-- User registration and sign-in
-- Manual checks for speeding, signal jumping, and missing motorcycle helmets
-- Multiple simultaneous violation checks with server-calculated combined fines
-- Optional camera-captured or uploaded image evidence on violation records (4 MB image limit)
-- On-device OCR to read Indian vehicle plates from evidence images; recognized numbers must be reviewed before submission
-- MongoDB-backed user accounts with an administrator role and protected operations records
-- Violation history and dashboard totals
-- Razorpay test-mode checkout for recorded violation fines, with server-side payment verification
-- Reference page for traffic penalties
-- Traffic-service request form
-- Optional Gemini-generated text report when a Gemini API key is configured
+- User registration and sign-in, plus a separate administrator sign-in.
+- Manual violation assessment with server-calculated fines for multiple violations.
+- Camera capture and image upload for violation evidence (maximum 4 MB per image).
+- Browser-based OCR for Indian vehicle plates. Officers should verify the detected plate before submitting.
+- Violation history, administrator dashboard, fine totals, and violation-type analysis.
+- Razorpay test-mode checkout with server-side signature and captured-payment verification.
+- Clearly labeled simulated payment checkout for local development; simulated payments are disabled in production.
+- Optional Gemini-generated reports and email delivery for service requests.
 
-Automated video-based detection is not included.
+ClearLane does not perform automated video-based violation detection.
 
-Detection records speeding over 80 km/h (₹1,000), signal jumping (₹1,500), no helmet (₹1,000), drunken driving (₹10,000), driving without a license (₹5,000), mobile use while driving (₹5,000), no seat belt (₹1,000), no insurance (₹2,000), minor driving (₹25,000), and blocking emergency vehicles (₹10,000). Multiple selected fines are added together. Confirm applicable local penalties before issuing a citation.
+### Default fine rules
 
-## MERN stack
+| Violation | Default fine |
+| --- | ---: |
+| Speeding above 80 km/h | ₹1,000 |
+| Signal jumping | ₹1,500 |
+| Riding a bike without a helmet | ₹1,000 |
+| Drunken driving | ₹10,000 |
+| Driving without a license | ₹5,000 |
+| Using a mobile phone while driving | ₹5,000 |
+| No seat belt | ₹1,000 |
+| Driving without insurance | ₹2,000 |
+| Minor driving a vehicle | ₹25,000 |
+| Blocking emergency vehicles | ₹10,000 |
 
-- **MongoDB** — stores users and violation records
-- **Express 5 / Node.js** — REST API
-- **React 19** — single-page web application
-- **Mongoose** — MongoDB models and database connection
+When multiple violations are selected, the backend validates each rule and adds the applicable fines.
 
-The frontend uses React Router, Axios, and regular CSS. The backend also uses `bcryptjs` for password hashing. Service requests are sent to the backend, which emails them using the configured email account.
+## Technology
 
-## Project structure
-
-```text
-Hawk/
-├── backend/
-│   ├── src/
-│   │   ├── config/
-│   │   │   └── mailConfig.js
-│   │   ├── middleware/
-│   │   │   └── auth.js
-│   │   ├── controllers/
-│   │   │   ├── service.controller.js
-│   │   │   ├── user.controller.js
-│   │   │   └── violation.controller.js
-│   │   ├── models/
-│   │   │   ├── user.model.js
-│   │   │   └── violation.model.js
-│   │   ├── scripts/
-│   │   │   └── createAdmin.js
-│   │   ├── routes/
-│   │   │   ├── service.routes.js
-│   │   │   ├── user.routes.js
-│   │   │   └── violation.routes.js
-│   │   └── app.js
-│   ├── .env.example
-│   ├── package.json
-│   └── package-lock.json
-├── frontend/
-│   ├── public/
-│   │   ├── index.html
-│   │   ├── manifest.json
-│   │   └── robots.txt
-│   ├── src/
-│   │   ├── api/
-│   │   │   └── api.js
-│   │   ├── components/
-│   │   │   ├── Navbar.jsx
-│   │   │   └── ProtectedRoute.jsx
-│   │   ├── pages/
-│   │   │   ├── Dashboard.jsx
-│   │   │   ├── Admin.jsx
-│   │   │   ├── DetectViolation.jsx
-│   │   │   ├── Home.jsx
-│   │   │   ├── Login.jsx
-│   │   │   ├── Penalties.jsx
-│   │   │   ├── Register.jsx
-│   │   │   └── Services.jsx
-│   │   ├── styles/
-│   │   │   ├── auth.css
-│   │   │   ├── dashboard.css
-│   │   │   ├── detect.css
-│   │   │   ├── form.css
-│   │   │   ├── home.css
-│   │   │   ├── navbar.css
-│   │   │   ├── admin.css
-│   │   │   ├── penalties.css
-│   │   │   └── services.css
-│   │   ├── utils/
-│   │   │   └── licensePlate.js
-│   │   ├── App.jsx
-│   │   ├── environment.js
-│   │   ├── index.css
-│   │   ├── index.js       # Create React App entry adapter
-│   │   └── index.jsx      # React application root
-│   ├── package.json
-│   └── package-lock.json
-├── .gitignore
-└── README.md
-```
+- **Frontend:** React 19, React Router, Axios, and CSS
+- **Backend:** Node.js, Express 5, and Mongoose
+- **Database:** MongoDB
+- **Payments:** Razorpay Node SDK (test mode)
+- **Plate OCR:** Tesseract.js, running in the browser
 
 ## Requirements
 
-- Node.js 20.19.0 or newer and npm
-- A running MongoDB instance, either local or MongoDB Atlas
+- Node.js 20.19 or newer and npm
+- MongoDB, either a local instance or MongoDB Atlas
 
 ## Run locally
 
-### 1. Configure MongoDB
+### 1. Configure the backend
 
-The backend connects to `mongodb://127.0.0.1:27017/hawk_react` by default. It creates the `hawk_react` database and its collections at startup. The existing `hawk` database is not modified. To use another MongoDB instance, set `MONGO_URI` in `backend/.env`.
-
-Copy the example environment file in PowerShell to configure the MongoDB URI and optional Gemini reports or service-request emails:
+From the repository root, copy the example configuration:
 
 ```powershell
 Copy-Item .\backend\.env.example .\backend\.env
 ```
 
-### Create the initial administrator
+The example uses the local database `mongodb://127.0.0.1:27017/hawk_react`. If you use MongoDB Atlas, replace `MONGO_URI` with your own connection string and ensure your network access rules allow the backend to connect.
 
-After installing backend dependencies, run this from the `backend` directory. The script creates an administrator only if the email is unused, stores a bcrypt password hash, and prints a generated initial password to the terminal.
+Never commit `backend/.env` or put credentials in `.env.example`.
 
-```powershell
-$env:ADMIN_EMAIL = "admin@clearlane.local"
-npm run create-admin
-```
+### 2. Create an administrator
 
-Save the generated password securely. The admin role is enforced for the operations records endpoint. Do not put an administrator password in source control or `.env.example`.
-
-### 2. Start the backend
-
-In a terminal:
+After installing backend dependencies, create the initial administrator from the `backend` directory:
 
 ```powershell
 cd .\backend
 npm install
+$env:ADMIN_EMAIL = "admin@clearlane.local"
+npm run create-admin
+```
+
+If `ADMIN_PASSWORD` is not set, the script generates and prints a one-time initial password. Save it securely. If setting it yourself, use at least 12 characters. The script will not overwrite an existing account.
+
+To reset an existing administrator's password, run this command in an interactive terminal. It prompts for the email and reads the new password twice without displaying it. The reset invalidates that administrator's current session:
+
+```powershell
+npm run reset-admin-password
+```
+
+### 3. Start the API
+
+In the `backend` directory:
+
+```powershell
 npm run dev
 ```
 
-The Express API listens on `http://localhost:5000` by default. Set `PORT` in `backend/.env` to use another port.
+The API listens on `http://localhost:5000` by default. Set `PORT` in `backend/.env` to use another port.
 
-### 3. Start the frontend
+### 4. Start the frontend
 
 In a second terminal:
 
 ```powershell
 cd .\frontend
 npm install
+$env:REACT_APP_API_URL = "http://localhost:5000"
 npm start
 ```
 
-The React development server opens at `http://localhost:3000` and uses the local API at `http://localhost:5000`. Set `REACT_APP_API_URL` before starting the frontend to use a different API address.
+The development frontend opens at `http://localhost:3000`. If `REACT_APP_API_URL` is unset, the development build uses the API on port 5000.
 
-To test from another device on the same Wi-Fi network, start both servers on the host computer and open `http://<host-LAN-IP>:3000` on the other device. Development and production builds opened on a private LAN address use that same host for API requests; public deployments continue to use the configured hosted API. The backend must be reachable on port `5000`. Allow inbound connections to ports `3000` and `5000` on the private network in the host computer's firewall if prompted. Each device must sign in, and payment status is shared through the configured MongoDB database.
-
-Plate OCR runs in the browser using Tesseract.js; the selected image is not uploaded for OCR. The image is uploaded only when saving the violation as evidence.
+Camera access requires a secure browser context (HTTPS, or localhost during development). OCR runs in the browser. Evidence images are sent to the API and stored with their violation records.
 
 ## Environment variables
 
-`backend/.env.example` contains the local defaults:
+Set backend variables in the ignored `backend/.env` for local work, or in your hosting provider's secret/environment settings after deployment.
 
-| Variable | Purpose |
-| --- | --- |
-| `PORT` | Express port; defaults to `5000` |
-| `MONGO_URI` | MongoDB connection string; defaults to the local `hawk_react` database |
-| `GEMINI_API_KEY` | Optional key for Gemini report generation |
-| `EMAIL_USER` | Gmail account used to send service-request emails |
-| `EMAIL_PASS` | Gmail app password used to send service-request emails |
-| `PAYMENT_MODE` | Optional gateway mode: `fake` for development only, or `razorpay` with test keys. If omitted, development uses Razorpay when valid keys are configured and otherwise uses the demo gateway; production never uses the demo gateway. |
-| `RAZORPAY_KEY_ID` | Razorpay test-mode key ID (must start with `rzp_test_`) |
-| `RAZORPAY_KEY_SECRET` | Razorpay test-mode key secret; keep it only in `backend/.env` |
-
-The service-request form uses the backend email endpoint. Configure `EMAIL_USER` and `EMAIL_PASS` in `backend/.env` for your deployment.
-
-To test payments without external API keys, leave `RAZORPAY_KEY_ID` / `RAZORPAY_KEY_SECRET` unset in development or set `PAYMENT_MODE=fake` in `backend/.env`. ClearLane will open a clearly labeled simulated checkout modal that lets you simulate either a successful or failed payment without charging real money. The backend rejects fake payments in production.
-
-To enable Razorpay test payments instead, create test-mode API keys in the Razorpay dashboard, add them to `backend/.env`, and set `PAYMENT_MODE=razorpay`. Never commit or share the key secret. The backend creates orders using the saved fine amount and marks a violation paid only after validating Razorpay's checkout signature and confirming that the payment is captured. Test-mode checkout does not charge real money.
-
-## API routes
-
-All API routes are served by the Express backend:
-
-| Method | Endpoint | Purpose |
+| Variable | Required | Purpose |
 | --- | --- | --- |
-| `GET` | `/home` | Backend health check |
-| `POST` | `/api/users/register` | Register a user |
-| `POST` | `/api/users/login` | Sign in and receive a token |
-| `POST` | `/api/users/logout` | Sign out and invalidate the current token |
-| `GET` | `/api/users/profile` | Read the signed-in user's profile |
-| `POST` | `/api/violations/detect` | Check and save a manually entered violation |
-| `GET` | `/api/violations/all` | List saved violations |
-| `GET` | `/api/violations/admin/all` | List records for administrators only |
-| `POST` | `/api/payments/violations/:id/order` | Create or resume a test payment order for a violation |
-| `POST` | `/api/payments/violations/:id/verify` | Verify and record a captured checkout payment |
-| `POST` | `/api/services/request` | Send a service request using backend email settings |
+| `PORT` | No | API port; defaults to `5000`. |
+| `MONGO_URI` | Yes outside local defaults | MongoDB connection string. |
+| `PAYMENT_MODE` | No | Use `razorpay` with Razorpay test credentials. Use `fake` only for local development. |
+| `RAZORPAY_KEY_ID` | For Razorpay checkout | Razorpay test-mode key ID; must start with `rzp_test_`. |
+| `RAZORPAY_KEY_SECRET` | For Razorpay checkout | Razorpay test-mode secret. Keep it private. |
+| `GEMINI_API_KEY` | No | Enables Gemini-generated violation reports. |
+| `EMAIL_USER` | No | Email account used for service-request notifications. |
+| `EMAIL_PASS` | No | Email app password used by the configured mail account. |
+| `ADMIN_EMAIL` | Admin setup only | Email for `npm run create-admin`. |
+| `ADMIN_PASSWORD` | Admin setup only | Optional initial password. If omitted, the setup script generates one. |
+| `REACT_APP_API_URL` | No | Optional API origin. Vercel uses the same-origin `/api` rewrite when this is unset; Render sets it through the Blueprint. |
 
-The legacy `GET /api/users/logout?token=...` endpoint remains supported.
+In development, the demo payment gateway is selected when Razorpay credentials are not configured. For Razorpay test checkout, set `PAYMENT_MODE=razorpay` and provide test keys. Fake payments are rejected in production. The API calculates the order amount from the saved violation; it does not trust a client-supplied amount or payment status.
 
-Example violation request:
+## API overview
 
-```json
-{
-  "vehicleType": "bike",
-  "vehicleNumber": "UP32 AB 1234",
-  "speed": 85,
-  "signalJumped": false,
-  "helmetWorn": true,
-  "location": "Main Junction"
-}
+All API paths are relative to `/api`, except the `/home` health check.
+
+| Method | Endpoint | Access | Purpose |
+| --- | --- | --- | --- |
+| `GET` | `/home` | Public | Health check |
+| `POST` | `/users/register` | Public | Register a user |
+| `POST` | `/users/login` | Public | Sign in as a user |
+| `POST` | `/users/admin/login` | Public | Sign in as an administrator |
+| `POST` | `/users/logout` | Authenticated | Sign out |
+| `GET` | `/users/profile` | Authenticated | Read the current profile |
+| `POST` | `/violations/detect` | Authenticated | Assess and save a violation |
+| `GET` | `/violations/payable` | Authenticated | List payable violations |
+| `GET` | `/violations/all` | Administrator | List violations |
+| `GET` | `/violations/admin/all` | Administrator | List administrator records |
+| `POST` | `/payments/violations/:id/order` | Authenticated | Create or resume a payment order |
+| `POST` | `/payments/violations/:id/verify` | Authenticated | Verify a captured payment |
+| `POST` | `/services/request` | Public | Submit a service request |
+
+## Deploy on Vercel
+
+The root [`vercel.json`](./vercel.json) defines two Vercel Services:
+
+- `backend` serves public API requests under `/api/*`.
+- `frontend` serves the website, including React routes such as `/admin-login` and `/dashboard`.
+
+The browser calls `/api` on the same origin, so no service binding is needed. There are no server-side calls from one Vercel service to another; the API connects to MongoDB and Razorpay as external services.
+
+Import this repository into Vercel as a project with Services enabled. Add these project environment variables:
+
+- `MONGO_URI`: a production MongoDB connection string.
+- `PAYMENT_MODE=razorpay`, `RAZORPAY_KEY_ID`, and `RAZORPAY_KEY_SECRET` for Razorpay test checkout. Use test-mode credentials only.
+- `GEMINI_API_KEY`, `EMAIL_USER`, and `EMAIL_PASS` only if those integrations are required.
+
+Create the initial admin account using the production `MONGO_URI` from a trusted local terminal after configuring the Vercel environment. Do not use the development database. The Vercel Services feature is currently in beta.
+
+## Deploy on Render
+
+The root [`render.yaml`](./render.yaml) Blueprint defines a Node API service and a React static site, including the API URL reference and a rewrite for client-side routes.
+
+1. In Render, create a Blueprint from this repository and select the `main` branch.
+2. Provide `MONGO_URI` for a dedicated production database. Do not use a local development database.
+3. Provide Razorpay **test-mode** credentials if online test checkout is required. The Blueprint sets `PAYMENT_MODE=razorpay`; without valid keys, payment checkout will remain unavailable.
+4. After the API service deploys, create the initial administrator against the production database using the API service's shell. Do not reuse local database credentials.
+5. Configure optional Gemini and email credentials only if those features are needed.
+
+The Blueprint uses Render's free API plan. Free services can sleep when idle and have cold-start delays; select an always-on plan if continuous availability is required. Test-mode Razorpay does not charge real money.
+
+For deployments outside Vercel and Render, set `REACT_APP_API_URL` to the public API origin before building the frontend:
+
+```powershell
+cd .\frontend
+$env:REACT_APP_API_URL = "https://your-api.example.com"
+npm run build
 ```
 
-The violation endpoint applies the project's current rules: speed above 80 km/h is recorded as overspeeding, signal jumping is recorded as signal jumping, and a bike without a helmet is recorded as a no-helmet violation.
+## Tests and production build
 
-## Production API
+Run backend tests:
 
-Production builds currently use the existing hosted API URL configured in `frontend/src/environment.js`. Update that URL to your own deployed Express API before deploying ClearLane separately.
+```powershell
+cd .\backend
+npm test
+```
 
-## Contributions
-Haneesree,
-Rajesh,
-Midhun,
-Revathi pathi,
-Sushanth,
+Run frontend tests and create a production build:
+
+```powershell
+cd .\frontend
+npm test -- --watchAll=false
+npm run build
+```
