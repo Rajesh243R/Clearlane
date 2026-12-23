@@ -1,27 +1,22 @@
-const violations = [];
+import mongoose from "mongoose";
 
-const Violation = {
-  async create(data) {
-    const violation = {
-      id: violations.length + 1,
-      ...data,
-      detectedAt: new Date(),
-    };
-    violations.push(violation);
-    return violation;
+const violationSchema = new mongoose.Schema({
+  vehicleNumber: { type: String, required: true, trim: true },
+  vehicleType: String,
+  violationType: { type: String, required: true },
+  violationTypes: { type: [String], default: [] },
+  imageUrl: { type: String, default: "" },
+  location: String,
+  fineAmount: { type: Number, default: 0 },
+  paymentStatus: {
+    type: String,
+    enum: ["unpaid", "pending", "paid"],
+    default: "unpaid",
   },
+  razorpayOrderId: { type: String, default: "" },
+  razorpayPaymentId: { type: String, default: "" },
+  paidAt: { type: Date, default: null },
+  detectedAt: { type: Date, default: Date.now },
+});
 
-  find() {
-    return {
-      sort() {
-        return Promise.resolve(
-          [...violations].sort(
-            (a, b) => new Date(b.detectedAt) - new Date(a.detectedAt),
-          ),
-        );
-      },
-    };
-  },
-};
-
-export default Violation;
+export default mongoose.model("Violation", violationSchema);

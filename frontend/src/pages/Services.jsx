@@ -42,7 +42,7 @@ const Services = () => {
       setDescription("");
     } catch (error) {
       console.error("Service request failed:", error);
-      setStatus("❌ Failed to send request");
+      setStatus(`❌ ${error.response?.data?.message || "Failed to send request"}`);
     } finally {
       setSubmitting(false);
     }

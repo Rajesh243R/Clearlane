@@ -1,0 +1,44 @@
+.violation-payment {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.payment-button {
+  padding: 7px 12px;
+  border: 1px solid var(--primary);
+  border-radius: var(--r-md);
+  background: var(--primary);
+  color: var(--text-inv);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.payment-button:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.payment-button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.payment-status {
+  color: var(--text-3);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.payment-status-paid {
+  color: var(--accent);
+}
+
+.payment-error {
+  max-width: 240px;
+  color: var(--danger);
+  font-size: 11px;
+  text-align: left;
+}

@@ -4,6 +4,7 @@ import "../styles/navbar.css";
 
 const Navbar = () => {
   const navigate = useNavigate();
+  const isAdmin = localStorage.getItem("role") === "admin";
 
   const logout = async () => {
     try {
@@ -15,6 +16,7 @@ const Navbar = () => {
       alert("Could not invalidate your session on the server. You have been signed out on this device.");
     } finally {
       localStorage.removeItem("token");
+      localStorage.removeItem("role");
       navigate("/");
     }
   };
@@ -22,40 +24,15 @@ const Navbar = () => {
   return (
     <nav className="navbar">
       <div className="navbar-left">
-        {/* LOGO */}
-        <span className="logo" onClick={() => navigate("/home")}>
-          ClearLane
-        </span>
-
-        <Link to="/dashboard" className="nav-link">
-          Dashboard
-        </Link>
-
-        <Link to="/detect" className="nav-link">
-          Detect Violation
-        </Link>
-
-        {/* ✅ NEW SERVICES LINK */}
-        <Link to="/services" className="nav-link">
-          Services
-        </Link>
-
-        <Link to="/penalties" className="nav-link">
-          Penalties
-        </Link>
-
-        <Link to="/admin" className="nav-link">
-          Admin
-        </Link>
-
-        <Link to="/payment" className="nav-link">
-          Pay Fine
-        </Link>
+        <span className="logo" onClick={() => navigate("/home")}>ClearLane</span>
+        <Link to="/dashboard" className="nav-link">Dashboard</Link>
+        <Link to="/detect" className="nav-link">Detect Violation</Link>
+        <Link to="/services" className="nav-link">Services</Link>
+        <Link to="/penalties" className="nav-link">Penalties</Link>
+        <Link to="/payment" className="nav-link">Pay Fine</Link>
+        {isAdmin && <Link to="/admin" className="nav-link">Admin</Link>}
       </div>
-
-      <button className="logout-btn" onClick={logout}>
-        Logout
-      </button>
+      <button className="logout-btn" onClick={logout}>Logout</button>
     </nav>
   );
 };
