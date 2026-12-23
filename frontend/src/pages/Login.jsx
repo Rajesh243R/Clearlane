@@ -121,6 +121,10 @@ const Login = () => {
             <span className="register-link-btn">Create an account</span>
           </Link>
 
+          <Link to="/admin-login">
+            <span className="register-link-btn">Administrator sign in</span>
+          </Link>
+
           <p className="login-footer-note">
             © 2026 ClearLane · Traffic Violation Reporting
           </p>

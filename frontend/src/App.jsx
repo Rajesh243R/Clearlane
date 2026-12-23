@@ -7,6 +7,7 @@ import DetectViolation from "./pages/DetectViolation.jsx";
 import Services from "./pages/Services.jsx";
 import Penalties from "./pages/Penalties.jsx";
 import Admin from "./pages/Admin.jsx";
+import AdminLogin from "./pages/AdminLogin.jsx";
 import Payment from "./pages/Payment.jsx";
 import ProtectedRoute from "./components/ProtectedRoute.jsx";
 
@@ -16,12 +17,13 @@ function App() {
       <Routes>
         <Route path="/" element={<Login />} />
         <Route path="/register" element={<Register />} />
+        <Route path="/admin-login" element={<AdminLogin />} />
         <Route path="/home" element={<ProtectedRoute><Home /></ProtectedRoute>} />
-        <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
+        <Route path="/dashboard" element={<ProtectedRoute adminOnly redirectTo="/home"><Dashboard /></ProtectedRoute>} />
         <Route path="/detect" element={<ProtectedRoute><DetectViolation /></ProtectedRoute>} />
         <Route path="/services" element={<ProtectedRoute><Services /></ProtectedRoute>} />
         <Route path="/penalties" element={<ProtectedRoute><Penalties /></ProtectedRoute>} />
-        <Route path="/admin" element={<ProtectedRoute adminOnly><Admin /></ProtectedRoute>} />
+        <Route path="/admin" element={<ProtectedRoute adminOnly redirectTo="/admin-login"><Admin /></ProtectedRoute>} />
         <Route path="/payment" element={<ProtectedRoute><Payment /></ProtectedRoute>} />
       </Routes>
     </BrowserRouter>

@@ -4,7 +4,6 @@ import "../styles/navbar.css";
 
 const Navbar = () => {
   const navigate = useNavigate();
-  const isAdmin = localStorage.getItem("role") === "admin";
 
   const logout = async () => {
     try {
@@ -25,12 +24,10 @@ const Navbar = () => {
     <nav className="navbar">
       <div className="navbar-left">
         <span className="logo" onClick={() => navigate("/home")}>ClearLane</span>
-        <Link to="/dashboard" className="nav-link">Dashboard</Link>
         <Link to="/detect" className="nav-link">Detect Violation</Link>
         <Link to="/services" className="nav-link">Services</Link>
         <Link to="/penalties" className="nav-link">Penalties</Link>
         <Link to="/payment" className="nav-link">Pay Fine</Link>
-        {isAdmin && <Link to="/admin" className="nav-link">Admin</Link>}
       </div>
       <button className="logout-btn" onClick={logout}>Logout</button>
     </nav>

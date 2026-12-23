@@ -2,6 +2,7 @@ import express from "express";
 import {
   register,
   login,
+  adminLogin,
   logout,
   getProfile
 } from "../controllers/user.controller.js";
@@ -20,6 +21,8 @@ router.post("/register", register);
  * @desc    Login user
  */
 router.post("/login", login);
+
+router.post("/admin/login", adminLogin);
 
 /**
  * @route   GET /api/users/logout

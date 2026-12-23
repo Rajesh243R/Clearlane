@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import API from "../api/api";
-import Navbar from "../components/Navbar.jsx";
 import "../styles/admin.css";
 
 const Admin = () => {
+  const navigate = useNavigate();
   const [violations, setViolations] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -84,9 +85,20 @@ const Admin = () => {
     URL.revokeObjectURL(url);
   };
 
+  const logout = async () => {
+    try {
+      await API.post("/users/logout");
+    } catch (logoutError) {
+      console.error("Failed to invalidate admin session:", logoutError);
+    } finally {
+      localStorage.removeItem("token");
+      localStorage.removeItem("role");
+      navigate("/admin-login");
+    }
+  };
+
   return (
     <>
-      <Navbar />
       <main className="admin-page">
         <header className="admin-header">
           <div>
@@ -94,9 +106,14 @@ const Admin = () => {
             <h1>Operations Overview</h1>
             <p>Monitor recorded violations and enforcement activity.</p>
           </div>
-          <button type="button" className="admin-refresh" onClick={fetchViolations}>
-            Refresh data
-          </button>
+          <div className="admin-header-actions">
+            <button type="button" className="admin-refresh" onClick={fetchViolations}>
+              Refresh data
+            </button>
+            <button type="button" className="admin-refresh" onClick={logout}>
+              Sign out
+            </button>
+          </div>
         </header>
 
         <section className="admin-stats" aria-label="Administration summary">

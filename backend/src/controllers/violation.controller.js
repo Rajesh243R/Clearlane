@@ -174,3 +174,22 @@ export const getAllViolations = async (req, res) => {
 
   }
 };
+
+export const getPayableViolations = async (req, res) => {
+  try {
+    const violations = await Violation.find(
+      {},
+      "_id vehicleNumber violationType location fineAmount paymentStatus"
+    ).sort({ detectedAt: -1 });
+
+    res.json({
+      message: "Payable violations fetched successfully",
+      data: violations,
+    });
+  } catch (error) {
+    console.error("Failed to fetch payable violations:", error);
+    res.status(500).json({
+      message: "Failed to fetch payable violations",
+    });
+  }
+};

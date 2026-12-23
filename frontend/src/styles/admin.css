@@ -32,6 +32,11 @@
   color: var(--text-2);
 }
 
+.admin-header-actions {
+  display: flex;
+  gap: 8px;
+}
+
 .admin-refresh,
 .admin-export {
   border: 1px solid var(--border);

@@ -11,6 +11,7 @@ import {
 import "../styles/detect.css";
 
 const DetectViolation = () => {
+  const isAdmin = localStorage.getItem("role") === "admin";
   /* ---- Manual form state ---- */
   const [vehicleType,   setVehicleType]   = useState("");
   const [vehicleNumber, setVehicleNumber] = useState("");
@@ -177,7 +178,7 @@ const DetectViolation = () => {
         imageUrl: evidenceImage,
       });
       setResult(res.data);
-      fetchAllViolations();
+      if (isAdmin) fetchAllViolations();
     } catch (error) {
       console.error("Manual detection failed:", error);
       alert(error.response?.data?.message || "Manual detection failed");
@@ -204,7 +205,9 @@ const DetectViolation = () => {
     }
   };
 
-  useEffect(() => { fetchAllViolations(); }, []);
+  useEffect(() => {
+    if (isAdmin) fetchAllViolations();
+  }, [isAdmin]);
 
   return (
     <>
@@ -426,7 +429,7 @@ const DetectViolation = () => {
 
         </div>
 
-        {/* ════════ HISTORY ════════ */}
+        {isAdmin && (
         <div className="history-section">
 
           <div className="history-header">
@@ -477,6 +480,7 @@ const DetectViolation = () => {
           )}
 
         </div>
+        )}
 
       </div>
     </>

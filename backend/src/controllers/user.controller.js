@@ -71,6 +71,11 @@ const login = async (req, res) => {
         .status(httpStatus.UNAUTHORIZED)
         .json({ message: "Invalid email or password" });
     }
+    if (user.role === "admin") {
+      return res.status(httpStatus.FORBIDDEN).json({
+        message: "Administrator accounts must use the separate admin login.",
+      });
+    }
 
     user.token = crypto.randomBytes(32).toString("hex");
     await user.save();
@@ -85,6 +90,51 @@ const login = async (req, res) => {
     return res
       .status(httpStatus.INTERNAL_SERVER_ERROR)
       .json({ message: "Login failed" });
+  }
+};
+
+const adminLogin = async (req, res) => {
+  const { email, password } = req.body || {};
+
+  if (
+    typeof email !== "string" ||
+    !email.trim() ||
+    typeof password !== "string" ||
+    !password
+  ) {
+    return res
+      .status(httpStatus.BAD_REQUEST)
+      .json({ message: "Please provide admin email and password" });
+  }
+
+  try {
+    const user = await User.findOne({
+      email: email.trim().toLowerCase(),
+    }).select("+password +token");
+
+    if (
+      !user ||
+      user.role !== "admin" ||
+      !(await bcrypt.compare(password, user.password))
+    ) {
+      return res
+        .status(httpStatus.UNAUTHORIZED)
+        .json({ message: "Invalid administrator credentials" });
+    }
+
+    user.token = crypto.randomBytes(32).toString("hex");
+    await user.save();
+
+    return res.status(httpStatus.OK).json({
+      message: "Administrator login successful",
+      token: user.token,
+      role: user.role,
+    });
+  } catch (error) {
+    console.error("Administrator login failed:", error);
+    return res
+      .status(httpStatus.INTERNAL_SERVER_ERROR)
+      .json({ message: "Administrator login failed" });
   }
 };
 
@@ -122,4 +172,4 @@ const getProfile = (req, res) => {
   });
 };
 
-export { register, login, logout, getProfile };
+export { register, login, adminLogin, logout, getProfile };

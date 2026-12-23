@@ -17,11 +17,18 @@ API.interceptors.request.use((req) => {
 API.interceptors.response.use(
   (response) => response,
   (error) => {
-    const isLoginRequest = error.config?.url?.includes("/users/login");
+    const requestUrl = error.config?.url || "";
+    const isLoginRequest =
+      requestUrl.includes("/users/login") ||
+      requestUrl.includes("/users/admin/login");
     if (error.response?.status === 401 && !isLoginRequest && localStorage.getItem("token")) {
       localStorage.removeItem("token");
       localStorage.removeItem("role");
-      if (window.location.pathname !== "/" && window.location.pathname !== "/register") {
+      if (
+        window.location.pathname !== "/" &&
+        window.location.pathname !== "/register" &&
+        window.location.pathname !== "/admin-login"
+      ) {
         window.location.assign("/");
       }
     }

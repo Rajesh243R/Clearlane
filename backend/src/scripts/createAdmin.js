@@ -18,8 +18,8 @@ const createAdmin = async () => {
   if (!email) {
     throw new Error("Set ADMIN_EMAIL before creating the administrator account.");
   }
-  if (password.length < 16) {
-    throw new Error("Admin passwords must be at least 16 characters.");
+  if (password.length < 12) {
+    throw new Error("Admin passwords must be at least 12 characters.");
   }
 
   await mongoose.connect(

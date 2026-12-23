@@ -13,7 +13,7 @@ const Payment = () => {
 
   const fetchViolations = useCallback(async () => {
     try {
-      const res = await API.get("/violations/all");
+      const res = await API.get("/violations/payable");
       setViolations(res.data?.data || []);
       setError("");
     } catch (fetchError) {
