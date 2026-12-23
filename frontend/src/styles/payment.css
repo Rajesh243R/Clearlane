@@ -110,6 +110,110 @@
   padding: 11px 12px;
 }
 
+.payment-vehicle-search {
+  margin-top: 4px;
+}
+
+.payment-vehicle-search input {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 14px;
+  padding: 11px 12px;
+}
+
+.payment-vehicle-search input:focus {
+  border-color: var(--primary);
+  outline: none;
+  box-shadow: 0 0 0 2px var(--primary-glow);
+}
+
+.payment-violation-list-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 18px 0 8px;
+}
+
+.payment-violation-list-heading h3 {
+  margin: 0;
+  font-size: 14px;
+}
+
+.payment-violation-list-heading span {
+  color: var(--text-3);
+  font-size: 12px;
+}
+
+.payment-violation-list {
+  display: grid;
+  gap: 8px;
+  max-height: 310px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.payment-violation-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  font-family: inherit;
+  padding: 12px 14px;
+  text-align: left;
+}
+
+.payment-violation-card:hover {
+  border-color: var(--primary);
+}
+
+.payment-violation-card.selected {
+  border-color: var(--primary);
+  background: var(--primary-dim);
+  box-shadow: 0 0 0 2px var(--primary-glow);
+}
+
+.payment-violation-card-main,
+.payment-violation-card-meta {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.payment-violation-card-main strong {
+  font-size: 14px;
+}
+
+.payment-violation-card-main span,
+.payment-violation-card-meta span {
+  color: var(--text-2);
+  font-size: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.payment-violation-card-meta {
+  justify-items: end;
+  text-align: right;
+}
+
+.payment-violation-card-meta strong {
+  color: var(--primary-dark);
+  font-size: 14px;
+}
+
 .payment-selected {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -343,4 +447,6 @@
   .payment-demo-note { flex-direction: column; }
   .payment-panel { padding: 18px; }
   .payment-selected { grid-template-columns: 1fr; }
+  .payment-violation-card { grid-template-columns: 1fr; gap: 8px; }
+  .payment-violation-card-meta { justify-items: start; text-align: left; }
 }

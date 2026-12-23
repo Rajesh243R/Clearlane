@@ -11,6 +11,7 @@ const paymentMethods = [
 
 const Payment = () => {
   const [violations, setViolations] = useState([]);
+  const [vehicleNumber, setVehicleNumber] = useState("");
   const [selectedId, setSelectedId] = useState("");
   const [method, setMethod] = useState("upi");
   const [loading, setLoading] = useState(true);
@@ -35,11 +36,19 @@ const Payment = () => {
 
   const selectedViolation = useMemo(
     () =>
-      violations.find(
-        (item) => String(item._id || "") === selectedId
+      violations.find((item, index) =>
+        String(item._id || `index-${index}`) === selectedId
       ) || null,
     [selectedId, violations]
   );
+
+  const filteredViolations = useMemo(() => {
+    const search = vehicleNumber.trim().toLowerCase();
+    if (!search) return violations;
+    return violations.filter((item) =>
+      String(item.vehicleNumber || "").toLowerCase().includes(search)
+    );
+  }, [vehicleNumber, violations]);
 
   const amount = Number(selectedViolation?.fineAmount) || 0;
 
@@ -134,25 +143,61 @@ const Payment = () => {
               {loading ? (
                 <div className="payment-state">Loading fine records…</div>
               ) : (
-                <label className="payment-field">
-                  <span>Violation record</span>
-                  <select
-                    value={selectedId}
-                    onChange={(event) => setSelectedId(event.target.value)}
-                  >
-                    <option value="">Select a violation</option>
-                    {violations.map((item, index) => (
-                      <option
-                        key={item._id || index}
-                        value={String(item._id || "")}
-                      >
-                        {item.vehicleNumber || "Unknown vehicle"} —{" "}
-                        {item.violationType || "Violation"} — ₹
-                        {item.fineAmount || 0}
-                      </option>
-                    ))}
-                  </select>
-                </label>
+                <>
+                  <label className="payment-field payment-vehicle-search">
+                    <span>Vehicle number</span>
+                    <input
+                      type="text"
+                      value={vehicleNumber}
+                      onChange={(event) => setVehicleNumber(event.target.value)}
+                      placeholder="Enter vehicle number"
+                    />
+                  </label>
+
+                  <div className="payment-violation-list-heading">
+                    <h3>Violation list</h3>
+                    <span>
+                      {filteredViolations.length}{" "}
+                      {filteredViolations.length === 1 ? "record" : "records"}
+                    </span>
+                  </div>
+
+                  {filteredViolations.length ? (
+                    <div className="payment-violation-list">
+                      {filteredViolations.map((item) => {
+                        const originalIndex = violations.indexOf(item);
+                        const id = String(item._id || `index-${originalIndex}`);
+                        const isSelected = id === selectedId;
+                        return (
+                          <button
+                            type="button"
+                            className={`payment-violation-card ${
+                              isSelected ? "selected" : ""
+                            }`}
+                            key={id}
+                            onClick={() => setSelectedId(id)}
+                            aria-pressed={isSelected}
+                          >
+                            <div className="payment-violation-card-main">
+                              <strong>{item.vehicleNumber || "Unknown vehicle"}</strong>
+                              <span>{item.violationType || "Violation"}</span>
+                            </div>
+                            <div className="payment-violation-card-meta">
+                              <span>{item.location || "Location not available"}</span>
+                              <strong>₹{Number(item.fineAmount) || 0}</strong>
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  ) : (
+                    <div className="payment-state">
+                      {vehicleNumber.trim()
+                        ? "No violations match this vehicle number."
+                        : "No violations found."}
+                    </div>
+                  )}
+                </>
               )}
 
               {selectedViolation && (
