@@ -6,9 +6,6 @@ import User from "../models/user.model.js";
 const register = async (req, res) => {
   const { name, email, password } = req.body || {};
 
-<<<<<<< HEAD
-  if (findUserByEmail(email)) {
-=======
   if (
     typeof name !== "string" ||
     !name.trim() ||
@@ -19,12 +16,10 @@ const register = async (req, res) => {
     !/[0-9]/.test(password) ||
     !/[^A-Za-z0-9]/.test(password)
   ) {
-    return res
-      .status(httpStatus.BAD_REQUEST)
-      .json({
-        message:
-          "Name, email, and a password of at least 8 characters with a number and special symbol are required",
-      });
+    return res.status(httpStatus.BAD_REQUEST).json({
+      message:
+        "Name, email, and a password of at least 8 characters with a number and special symbol are required",
+    });
   }
 
   try {
@@ -35,7 +30,6 @@ const register = async (req, res) => {
       password: passwordHash,
       role: "user",
     });
->>>>>>> 6ac2e545255882b62d27ab53e1e872f2343f5379
     return res
       .status(httpStatus.CREATED)
       .json({ message: "User registered successfully" });
