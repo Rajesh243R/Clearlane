@@ -8,6 +8,7 @@
     "start": "node src/app.js",
     "prod": "pm2 start src/app.js",
     "create-admin": "node src/scripts/createAdmin.js",
+    "reset-admin": "node src/scripts/resetAdminPassword.js",
     "test": "node --test src/config/violationRules.test.js src/utils/paymentSignature.test.js src/utils/paymentMode.test.js"
   },
   "keywords": [],
