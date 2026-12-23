@@ -1,0 +1,7 @@
+{
+  "name": "clearlane",
+  "private": true,
+  "scripts": {
+    "start": "node scripts/start-app.js"
+  }
+}

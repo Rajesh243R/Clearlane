@@ -185,6 +185,48 @@
   margin-bottom: 6px;
 }
 
+.password-input-wrapper {
+  position: relative;
+}
+
+.password-input-wrapper .se-input {
+  padding-right: 44px;
+}
+
+.password-visibility-toggle {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  transform: translateY(-50%);
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px;
+  border: 0;
+  background: transparent;
+  color: var(--primary);
+  cursor: pointer;
+}
+
+.password-visibility-toggle svg {
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+}
+
+.password-visibility-toggle .eye-slash {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.password-visibility-toggle:hover {
+  color: var(--accent);
+}
+
 /* Divider */
 .login-divider {
   display: flex;

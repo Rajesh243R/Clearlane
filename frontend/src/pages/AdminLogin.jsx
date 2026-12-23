@@ -6,6 +6,7 @@ import "../styles/form.css";
 const AdminLogin = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
@@ -52,13 +53,32 @@ const AdminLogin = () => {
             </div>
             <div className="input-group">
               <label className="input-label">Password</label>
-              <input
-                className="se-input"
-                type="password"
-                value={password}
-                onChange={(event) => setPassword(event.target.value)}
-                required
-              />
+              <div className="password-input-wrapper">
+                <input
+                  id="admin-login-password"
+                  className="se-input"
+                  type={showPassword ? "text" : "password"}
+                  value={password}
+                  onChange={(event) => setPassword(event.target.value)}
+                  required
+                />
+                {password && (
+                  <button
+                    className="password-visibility-toggle"
+                    type="button"
+                    onClick={() => setShowPassword((visible) => !visible)}
+                    aria-controls="admin-login-password"
+                    aria-label={showPassword ? "Hide password" : "Show password"}
+                    aria-pressed={showPassword}
+                    title={showPassword ? "Hide password" : "Show password"}
+                  >
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M12 5C5.5 5 2 12 2 12s3.5 7 10 7 10-7 10-7-3.5-7-10-7Zm0 11.5A4.5 4.5 0 1 1 12 7.5a4.5 4.5 0 0 1 0 9Zm0-2.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z" />
+                      {showPassword && <path d="M4 4 20 20" className="eye-slash" />}
+                    </svg>
+                  </button>
+                )}
+              </div>
             </div>
             <button type="submit" className="se-btn-primary" disabled={loading}>
               {loading ? "Signing in…" : "Admin Sign In →"}
