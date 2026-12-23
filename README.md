@@ -164,12 +164,15 @@ Plate OCR runs in the browser using Tesseract.js; the selected image is not uplo
 | `GEMINI_API_KEY` | Optional key for Gemini report generation |
 | `EMAIL_USER` | Gmail account used to send service-request emails |
 | `EMAIL_PASS` | Gmail app password used to send service-request emails |
+| `PAYMENT_MODE` | Optional gateway mode: `fake` for development only, or `razorpay` with test keys. If omitted, development uses Razorpay when valid keys are configured and otherwise uses the demo gateway; production never uses the demo gateway. |
 | `RAZORPAY_KEY_ID` | Razorpay test-mode key ID (must start with `rzp_test_`) |
 | `RAZORPAY_KEY_SECRET` | Razorpay test-mode key secret; keep it only in `backend/.env` |
 
 The service-request form uses the backend email endpoint. Configure `EMAIL_USER` and `EMAIL_PASS` in `backend/.env` for your deployment.
 
-To enable test payments, create test-mode API keys in the Razorpay dashboard and add them to `backend/.env`. Never commit or share the key secret. The backend creates orders using the saved fine amount and marks a violation paid only after validating Razorpay's checkout signature and confirming that the payment is captured. Test-mode checkout does not charge real money.
+To test payments without external API keys, leave `RAZORPAY_KEY_ID` / `RAZORPAY_KEY_SECRET` unset in development or set `PAYMENT_MODE=fake` in `backend/.env`. ClearLane will open a clearly labeled simulated checkout modal that lets you simulate either a successful or failed payment without charging real money. The backend rejects fake payments in production.
+
+To enable Razorpay test payments instead, create test-mode API keys in the Razorpay dashboard, add them to `backend/.env`, and set `PAYMENT_MODE=razorpay`. Never commit or share the key secret. The backend creates orders using the saved fine amount and marks a violation paid only after validating Razorpay's checkout signature and confirming that the payment is captured. Test-mode checkout does not charge real money.
 
 ## API routes
 
