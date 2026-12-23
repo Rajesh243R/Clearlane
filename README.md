@@ -7,6 +7,8 @@ ClearLane is a traffic violation recording and reporting application. Officers c
 - User registration and sign-in
 - Manual checks for speeding, signal jumping, and missing motorcycle helmets
 - Optional camera-captured or uploaded image evidence on violation records (4 MB image limit)
+- On-device OCR to read Indian vehicle plates from evidence images; recognized numbers must be reviewed before submission
+- MongoDB-backed user accounts with an administrator role and protected operations records
 - Violation history and dashboard totals
 - Reference page for traffic penalties
 - Traffic-service request form
@@ -31,6 +33,8 @@ Hawk/
 │   ├── src/
 │   │   ├── config/
 │   │   │   └── mailConfig.js
+│   │   ├── middleware/
+│   │   │   └── auth.js
 │   │   ├── controllers/
 │   │   │   ├── service.controller.js
 │   │   │   ├── user.controller.js
@@ -38,6 +42,8 @@ Hawk/
 │   │   ├── models/
 │   │   │   ├── user.model.js
 │   │   │   └── violation.model.js
+│   │   ├── scripts/
+│   │   │   └── createAdmin.js
 │   │   ├── routes/
 │   │   │   ├── service.routes.js
 │   │   │   ├── user.routes.js
@@ -59,6 +65,7 @@ Hawk/
 │   │   │   └── ProtectedRoute.jsx
 │   │   ├── pages/
 │   │   │   ├── Dashboard.jsx
+│   │   │   ├── Admin.jsx
 │   │   │   ├── DetectViolation.jsx
 │   │   │   ├── Home.jsx
 │   │   │   ├── Login.jsx
@@ -72,8 +79,11 @@ Hawk/
 │   │   │   ├── form.css
 │   │   │   ├── home.css
 │   │   │   ├── navbar.css
+│   │   │   ├── admin.css
 │   │   │   ├── penalties.css
 │   │   │   └── services.css
+│   │   ├── utils/
+│   │   │   └── licensePlate.js
 │   │   ├── App.jsx
 │   │   ├── environment.js
 │   │   ├── index.css
@@ -102,6 +112,17 @@ Copy the example environment file in PowerShell to configure the MongoDB URI and
 Copy-Item .\backend\.env.example .\backend\.env
 ```
 
+### Create the initial administrator
+
+After installing backend dependencies, run this from the `backend` directory. The script creates an administrator only if the email is unused, stores a bcrypt password hash, and prints a generated initial password to the terminal.
+
+```powershell
+$env:ADMIN_EMAIL = "admin@clearlane.local"
+npm run create-admin
+```
+
+Save the generated password securely. The admin role is enforced for the operations records endpoint. Do not put an administrator password in source control or `.env.example`.
+
 ### 2. Start the backend
 
 In a terminal:
@@ -125,6 +146,8 @@ npm start
 ```
 
 The React development server opens at `http://localhost:3000` and uses the local API at `http://localhost:5000`. Set `REACT_APP_API_URL` before starting the frontend to use a different API address.
+
+Plate OCR runs in the browser using Tesseract.js; the selected image is not uploaded for OCR. The image is uploaded only when saving the violation as evidence.
 
 ## Environment variables
 
@@ -150,9 +173,10 @@ All API routes are served by the Express backend:
 | `POST` | `/api/users/register` | Register a user |
 | `POST` | `/api/users/login` | Sign in and receive a token |
 | `POST` | `/api/users/logout` | Sign out and invalidate the current token |
-| `GET` | `/api/users/profile?token=...` | Read the signed-in user's profile |
+| `GET` | `/api/users/profile` | Read the signed-in user's profile |
 | `POST` | `/api/violations/detect` | Check and save a manually entered violation |
 | `GET` | `/api/violations/all` | List saved violations |
+| `GET` | `/api/violations/admin/all` | List records for administrators only |
 | `POST` | `/api/services/request` | Send a service request using backend email settings |
 
 The legacy `GET /api/users/logout?token=...` endpoint remains supported.

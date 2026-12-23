@@ -1,6 +1,8 @@
 import { useState, useEffect, useRef } from "react";
+import { createWorker } from "tesseract.js";
 import API from "../api/api";
 import Navbar from "../components/Navbar.jsx";
+import { extractIndianLicensePlate } from "../utils/licensePlate";
 import "../styles/detect.css";
 
 const DetectViolation = () => {
@@ -18,6 +20,8 @@ const DetectViolation = () => {
   const [evidenceFileName, setEvidenceFileName] = useState("");
   const [evidenceError, setEvidenceError] = useState("");
   const [cameraError, setCameraError] = useState("");
+  const [plateReadStatus, setPlateReadStatus] = useState("");
+  const [plateReading, setPlateReading] = useState(false);
   const [cameraStream, setCameraStream] = useState(null);
   const videoRef = useRef(null);
 
@@ -79,6 +83,7 @@ const DetectViolation = () => {
     }
     setEvidenceImage(image);
     setEvidenceFileName("Camera capture");
+    setPlateReadStatus("");
     setCameraStream(null);
     setCameraError("");
     setEvidenceError("");
@@ -103,6 +108,7 @@ const DetectViolation = () => {
     reader.onload = () => {
       setEvidenceImage(reader.result);
       setEvidenceFileName(file.name);
+      setPlateReadStatus("");
       setCameraStream(null);
       setCameraError("");
     };
@@ -113,7 +119,34 @@ const DetectViolation = () => {
   const removeEvidence = () => {
     setEvidenceImage("");
     setEvidenceFileName("");
+    setPlateReadStatus("");
     setEvidenceError("");
+  };
+
+  const detectVehicleNumber = async () => {
+    setPlateReading(true);
+    setPlateReadStatus("");
+    let worker;
+
+    try {
+      worker = await createWorker("eng");
+      const { data } = await worker.recognize(evidenceImage);
+      const plate = extractIndianLicensePlate(data.text);
+
+      if (!plate) {
+        setPlateReadStatus("No clear Indian plate number was found. Try a sharper image.");
+        return;
+      }
+
+      setVehicleNumber(plate);
+      setPlateReadStatus(`Read ${plate}. Please verify it before submitting.`);
+    } catch (error) {
+      console.error("Plate OCR failed:", error);
+      setPlateReadStatus("Plate reading failed. Please enter the number manually.");
+    } finally {
+      await worker?.terminate();
+      setPlateReading(false);
+    }
   };
 
   const submitViolation = async (e) => {
@@ -276,15 +309,30 @@ const DetectViolation = () => {
                     </div>
                   )}
                   {evidenceImage && (
-                    <div className="evidence-preview">
-                      <img src={evidenceImage} alt="Selected violation evidence" />
-                      <div className="evidence-preview-footer">
-                        <span>{evidenceFileName}</span>
-                        <button type="button" onClick={removeEvidence}>
-                          Remove
+                    <>
+                      <div className="evidence-actions">
+                        <button
+                          type="button"
+                          className="evidence-button"
+                          onClick={detectVehicleNumber}
+                          disabled={plateReading}
+                        >
+                          {plateReading ? "Reading plate…" : "Auto-detect plate number"}
                         </button>
                       </div>
-                    </div>
+                      {plateReadStatus && (
+                        <p className="evidence-help" role="status">{plateReadStatus}</p>
+                      )}
+                      <div className="evidence-preview">
+                        <img src={evidenceImage} alt="Selected violation evidence" />
+                        <div className="evidence-preview-footer">
+                          <span>{evidenceFileName}</span>
+                          <button type="button" onClick={removeEvidence}>
+                            Remove
+                          </button>
+                        </div>
+                      </div>
+                    </>
                   )}
                   {cameraError && <p className="evidence-error">{cameraError}</p>}
                   {evidenceError && <p className="evidence-error">{evidenceError}</p>}

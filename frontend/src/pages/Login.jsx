@@ -15,7 +15,8 @@ const Login = () => {
     try {
       const res = await API.post("/users/login", { email, password });
       localStorage.setItem("token", res.data.token);
-      navigate("/home");
+      localStorage.setItem("role", res.data.role);
+      navigate(res.data.role === "admin" ? "/admin" : "/home");
     } catch {
       alert("Invalid credentials");
     } finally {

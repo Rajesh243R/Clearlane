@@ -5,6 +5,7 @@ import {
   logout,
   getProfile
 } from "../controllers/user.controller.js";
+import { authenticate } from "../middleware/auth.js";
 
 const router = express.Router();
 
@@ -25,12 +26,12 @@ router.post("/login", login);
  * @desc    Logout user (token based)
  */
 router.get("/logout", logout);
-router.post("/logout", logout);
+router.post("/logout", authenticate, logout);
 
 /**
  * @route   GET /api/users/profile
  * @desc    Get user profile using token
  */
-router.get("/profile", getProfile);
+router.get("/profile", authenticate, getProfile);
 
 export default router;
