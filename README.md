@@ -151,6 +151,8 @@ npm start
 
 The React development server opens at `http://localhost:3000` and uses the local API at `http://localhost:5000`. Set `REACT_APP_API_URL` before starting the frontend to use a different API address.
 
+To test from another device on the same Wi-Fi network, start both servers on the host computer and open `http://<host-LAN-IP>:3000` on the other device. Development and production builds opened on a private LAN address use that same host for API requests; public deployments continue to use the configured hosted API. The backend must be reachable on port `5000`. Allow inbound connections to ports `3000` and `5000` on the private network in the host computer's firewall if prompted. Each device must sign in, and payment status is shared through the configured MongoDB database.
+
 Plate OCR runs in the browser using Tesseract.js; the selected image is not uploaded for OCR. The image is uploaded only when saving the violation as evidence.
 
 ## Environment variables
