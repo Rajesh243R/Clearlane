@@ -1,13 +1,14 @@
 {
   "name": "clearlane-backend",
   "version": "1.0.0",
-  "main": "index.js",
+  "main": "src/app.js",
   "type": "module",
   "scripts": {
     "dev": "nodemon src/app.js",
     "start": "node src/app.js",
-    "prod": "pm2 src/app.js",
-    "create-admin": "node src/scripts/createAdmin.js"
+    "prod": "pm2 start src/app.js",
+    "create-admin": "node src/scripts/createAdmin.js",
+    "test": "node --test src/config/violationRules.test.js src/utils/paymentSignature.test.js"
   },
   "keywords": [],
   "author": "",
@@ -24,6 +25,7 @@
     "http-status": "^2.1.0",
     "mongoose": "^9.13.6",
     "nodemailer": "^7.0.12",
-    "nodemon": "^3.1.11"
+    "nodemon": "^3.1.11",
+    "razorpay": "^2.9.9"
   }
 }

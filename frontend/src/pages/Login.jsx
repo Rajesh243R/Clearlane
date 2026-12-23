@@ -17,8 +17,13 @@ const Login = () => {
       localStorage.setItem("token", res.data.token);
       localStorage.setItem("role", res.data.role);
       navigate(res.data.role === "admin" ? "/admin" : "/home");
-    } catch {
-      alert("Invalid credentials");
+    } catch (error) {
+      console.error("Login failed:", error);
+      const message = error.response?.data?.message
+        || (error.response
+          ? "Sign-in failed. Check your email and password."
+          : "Could not reach the ClearLane server. Check that the API is running.");
+      alert(message);
     } finally {
       setLoading(false);
     }

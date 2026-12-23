@@ -1,12 +1,19 @@
-import dotenv from "dotenv";
-dotenv.config();
-
 import { GoogleGenAI } from "@google/genai";
 import Violation from "../models/violation.model.js";
+import { assessViolations } from "../config/violationRules.js";
 
-const ai = process.env.GEMINI_API_KEY
-  ? new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY })
-  : null;
+let aiClient;
+let aiApiKey;
+
+const getAiClient = () => {
+  const apiKey = process.env.GEMINI_API_KEY?.trim();
+  if (!apiKey) return null;
+  if (!aiClient || aiApiKey !== apiKey) {
+    aiApiKey = apiKey;
+    aiClient = new GoogleGenAI({ apiKey });
+  }
+  return aiClient;
+};
 
 const createFallbackReport = ({
   vehicleNumber,
@@ -39,49 +46,72 @@ export const detectViolation = async (req, res) => {
       helmetWorn,
       location,
       imageUrl,
-    } = req.body;
+      additionalViolations = [],
+    } = req.body || {};
 
-    let violationType = "No Violation";
-    let fineAmount = 0;
+    const normalizedVehicleNumber =
+      typeof vehicleNumber === "string" ? vehicleNumber.trim() : "";
+    const parsedSpeed = Number(speed);
 
-    if (speed > 80) {
-      violationType = "Overspeeding";
-      fineAmount = 1000;
+    if (!normalizedVehicleNumber) {
+      return res.status(400).json({ message: "Vehicle number is required" });
     }
 
-    if (signalJumped) {
-      violationType = "Signal Jumping";
-      fineAmount = 1500;
+    if (
+      speed === "" ||
+      speed === null ||
+      speed === undefined ||
+      !Number.isFinite(parsedSpeed) ||
+      parsedSpeed < 0
+    ) {
+      return res.status(400).json({ message: "Speed must be a valid non-negative number" });
     }
 
-    if (vehicleType === "bike" && !helmetWorn) {
-      violationType = "No Helmet";
-      fineAmount = 1000;
+    if (
+      !Array.isArray(additionalViolations) ||
+      additionalViolations.some((id) => typeof id !== "string")
+    ) {
+      return res.status(400).json({ message: "Additional violations must be a list of violation IDs" });
     }
+
+    let assessment;
+    try {
+      assessment = assessViolations({
+        vehicleType,
+        speed: parsedSpeed,
+        signalJumped,
+        helmetWorn,
+        additionalViolations,
+      });
+    } catch (error) {
+      return res.status(400).json({ message: error.message });
+    }
+    const { violationTypes, violationType, fineAmount } = assessment;
 
     // Clean structured prompt (faster response)
     const prompt = `
 Generate a SHORT traffic violation report.
 
-Vehicle: ${vehicleNumber}
+Vehicle: ${normalizedVehicleNumber}
 Type: ${vehicleType}
 Location: ${location}
 Violation: ${violationType}
-Speed: ${speed} km/h
+Speed: ${parsedSpeed} km/h
 Fine: ₹${fineAmount}
 
 Provide 1 safety recommendation.
 `;
 
     let report = createFallbackReport({
-      vehicleNumber,
+      vehicleNumber: normalizedVehicleNumber,
       vehicleType,
       location,
       violationType,
-      speed,
+      speed: parsedSpeed,
       fineAmount
     });
 
+    const ai = getAiClient();
     if (ai) {
       try {
         const response = await ai.models.generateContent({
@@ -99,9 +129,11 @@ Provide 1 safety recommendation.
     }
 
     const violation = await Violation.create({
-      vehicleNumber,
+      vehicleNumber: normalizedVehicleNumber,
+      vehicleType,
+      violationTypes: violationTypes.length ? violationTypes : ["No Violation"],
       violationType,
-      location,
+      location: typeof location === "string" ? location.trim() : "",
       fineAmount,
       imageUrl: imageUrl || ""
     });

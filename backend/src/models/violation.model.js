@@ -11,6 +11,10 @@ const violationSchema = new mongoose.Schema({
     type: String,
     required: true,
   },
+  violationTypes: {
+    type: [String],
+    default: [],
+  },
   imageUrl: {
     type: String,
     default: "",
@@ -19,6 +23,23 @@ const violationSchema = new mongoose.Schema({
   fineAmount: {
     type: Number,
     default: 0,
+  },
+  paymentStatus: {
+    type: String,
+    enum: ["unpaid", "pending", "paid"],
+    default: "unpaid",
+  },
+  razorpayOrderId: {
+    type: String,
+    default: "",
+  },
+  razorpayPaymentId: {
+    type: String,
+    default: "",
+  },
+  paidAt: {
+    type: Date,
+    default: null,
   },
   detectedAt: {
     type: Date,

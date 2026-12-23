@@ -6,15 +6,19 @@ ClearLane is a traffic violation recording and reporting application. Officers c
 
 - User registration and sign-in
 - Manual checks for speeding, signal jumping, and missing motorcycle helmets
+- Multiple simultaneous violation checks with server-calculated combined fines
 - Optional camera-captured or uploaded image evidence on violation records (4 MB image limit)
 - On-device OCR to read Indian vehicle plates from evidence images; recognized numbers must be reviewed before submission
 - MongoDB-backed user accounts with an administrator role and protected operations records
 - Violation history and dashboard totals
+- Razorpay test-mode checkout for recorded violation fines, with server-side payment verification
 - Reference page for traffic penalties
 - Traffic-service request form
 - Optional Gemini-generated text report when a Gemini API key is configured
 
 Automated video-based detection is not included.
+
+Detection records speeding over 80 km/h (₹1,000), signal jumping (₹1,500), no helmet (₹1,000), drunken driving (₹10,000), driving without a license (₹5,000), mobile use while driving (₹5,000), no seat belt (₹1,000), no insurance (₹2,000), minor driving (₹25,000), and blocking emergency vehicles (₹10,000). Multiple selected fines are added together. Confirm applicable local penalties before issuing a citation.
 
 ## MERN stack
 
@@ -160,8 +164,12 @@ Plate OCR runs in the browser using Tesseract.js; the selected image is not uplo
 | `GEMINI_API_KEY` | Optional key for Gemini report generation |
 | `EMAIL_USER` | Gmail account used to send service-request emails |
 | `EMAIL_PASS` | Gmail app password used to send service-request emails |
+| `RAZORPAY_KEY_ID` | Razorpay test-mode key ID (must start with `rzp_test_`) |
+| `RAZORPAY_KEY_SECRET` | Razorpay test-mode key secret; keep it only in `backend/.env` |
 
 The service-request form uses the backend email endpoint. Configure `EMAIL_USER` and `EMAIL_PASS` in `backend/.env` for your deployment.
+
+To enable test payments, create test-mode API keys in the Razorpay dashboard and add them to `backend/.env`. Never commit or share the key secret. The backend creates orders using the saved fine amount and marks a violation paid only after validating Razorpay's checkout signature and confirming that the payment is captured. Test-mode checkout does not charge real money.
 
 ## API routes
 
@@ -177,6 +185,8 @@ All API routes are served by the Express backend:
 | `POST` | `/api/violations/detect` | Check and save a manually entered violation |
 | `GET` | `/api/violations/all` | List saved violations |
 | `GET` | `/api/violations/admin/all` | List records for administrators only |
+| `POST` | `/api/payments/violations/:id/order` | Create or resume a test payment order for a violation |
+| `POST` | `/api/payments/violations/:id/verify` | Verify and record a captured checkout payment |
 | `POST` | `/api/services/request` | Send a service request using backend email settings |
 
 The legacy `GET /api/users/logout?token=...` endpoint remains supported.

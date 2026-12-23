@@ -2,7 +2,12 @@ import { useState, useEffect, useRef } from "react";
 import { createWorker } from "tesseract.js";
 import API from "../api/api";
 import Navbar from "../components/Navbar.jsx";
+import ViolationPayment from "../components/ViolationPayment.jsx";
 import { extractIndianLicensePlate } from "../utils/licensePlate";
+import {
+  ADDITIONAL_VIOLATION_OPTIONS,
+  calculateViolationAssessment,
+} from "../utils/violationRules";
 import "../styles/detect.css";
 
 const DetectViolation = () => {
@@ -12,6 +17,7 @@ const DetectViolation = () => {
   const [speed,         setSpeed]         = useState("");
   const [signalJumped,  setSignalJumped]  = useState(false);
   const [helmetWorn,    setHelmetWorn]    = useState(false);
+  const [additionalViolations, setAdditionalViolations] = useState([]);
 
   /* ---- Results ---- */
   const [result,        setResult]        = useState(null);
@@ -27,6 +33,13 @@ const DetectViolation = () => {
 
   /* ---- Loading ---- */
   const [manualLoading, setManualLoading] = useState(false);
+  const assessment = calculateViolationAssessment({
+    vehicleType,
+    speed,
+    signalJumped,
+    helmetWorn,
+    additionalViolations,
+  });
 
   useEffect(() => {
     if (cameraStream && videoRef.current) {
@@ -156,16 +169,18 @@ const DetectViolation = () => {
       const res = await API.post("/violations/detect", {
         vehicleType,
         vehicleNumber,
-        speed,
+        speed: Number(speed),
         signalJumped,
         helmetWorn: vehicleType === "bike" ? helmetWorn : false,
+        additionalViolations,
         location: "Main Junction",
         imageUrl: evidenceImage,
       });
       setResult(res.data);
       fetchAllViolations();
-    } catch {
-      alert("Manual detection failed");
+    } catch (error) {
+      console.error("Manual detection failed:", error);
+      alert(error.response?.data?.message || "Manual detection failed");
     } finally {
       setManualLoading(false);
     }
@@ -175,9 +190,11 @@ const DetectViolation = () => {
     try {
       const res = await API.get("/violations/all");
       const records = (res.data?.data || []).map((item) => ({
+        _id:           item._id,
         vehicleNumber: item.vehicleNumber,
         violationType: item.violationType,
         fineAmount:    item.fineAmount,
+        paymentStatus: item.paymentStatus,
         detectedAt:    item.detectedAt,
         imageUrl:      item.imageUrl,
       }));
@@ -271,6 +288,48 @@ const DetectViolation = () => {
                     <span>⛑️ Helmet Worn</span>
                   </label>
                 )}
+
+                <div className="additional-violations">
+                  <div className="additional-violations-heading">
+                    <span className="input-label">Additional Violations</span>
+                    <span>Select all that apply</span>
+                  </div>
+                  {ADDITIONAL_VIOLATION_OPTIONS.map((violation) => (
+                    <label className="detect-checkbox-row" key={violation.id}>
+                      <input
+                        type="checkbox"
+                        checked={additionalViolations.includes(violation.id)}
+                        onChange={(event) => {
+                          setAdditionalViolations((selected) => event.target.checked
+                            ? [...selected, violation.id]
+                            : selected.filter((id) => id !== violation.id));
+                        }}
+                      />
+                      <span>{violation.label}</span>
+                      <strong>₹{violation.fineAmount.toLocaleString("en-IN")}</strong>
+                    </label>
+                  ))}
+                </div>
+
+                <div className="assessment-summary" aria-live="polite">
+                  <h3>Violation Charges</h3>
+                  {assessment.violations.length ? (
+                    <>
+                      {assessment.violations.map((violation) => (
+                        <div className="assessment-row" key={violation.label}>
+                          <span>{violation.label}</span>
+                          <strong>₹{violation.fineAmount.toLocaleString("en-IN")}</strong>
+                        </div>
+                      ))}
+                      <div className="assessment-total">
+                        <span>Total fine</span>
+                        <strong>₹{assessment.fineAmount.toLocaleString("en-IN")}</strong>
+                      </div>
+                    </>
+                  ) : (
+                    <p>Choose observed violations or enter a speed above 80 km/h.</p>
+                  )}
+                </div>
 
                 <div className="evidence-field">
                   <label className="input-label">Photo Evidence (optional)</label>
@@ -380,7 +439,7 @@ const DetectViolation = () => {
           ) : (
             <div className="history-list">
               {allViolations.map((item, index) => (
-                <div key={index} className="history-item">
+                <div key={item._id || index} className="history-item">
 
                   {/* Source tag */}
                   <span className="history-source source-manual">Manual</span>
@@ -399,6 +458,10 @@ const DetectViolation = () => {
                         ? new Date(item.detectedAt).toLocaleString()
                         : "—"}
                     </span>
+                    <ViolationPayment
+                      violation={item}
+                      onPaid={fetchAllViolations}
+                    />
                   </div>
 
                   {/* Evidence image */}
