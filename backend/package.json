@@ -10,7 +10,7 @@
     "create-admin": "node src/scripts/createAdmin.js",
     "reset-admin": "node src/scripts/resetAdminPassword.js",
     "reset-admin-password": "node src/scripts/resetAdminPassword.js",
-    "test": "node --test src/config/violationRules.test.js src/utils/paymentSignature.test.js src/utils/paymentMode.test.js"
+    "test": "node --test src/config/violationRules.test.js src/utils/paymentSignature.test.js src/utils/paymentMode.test.js src/controllers/user.controller.test.js src/middleware/auth.test.js src/utils/adminAccessCode.test.js src/utils/adminAccessAttempts.test.js src/utils/vehicleNumber.test.js src/utils/violationAccess.test.js"
   },
   "keywords": [],
   "author": "",

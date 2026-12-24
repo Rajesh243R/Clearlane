@@ -3,6 +3,7 @@ import Razorpay from "razorpay";
 import Violation from "../models/violation.model.js";
 import { isValidRazorpaySignature } from "../utils/paymentSignature.js";
 import { getPaymentMode as selectPaymentMode } from "../utils/paymentMode.js";
+import { userViolationFilter } from "../utils/violationAccess.js";
 
 const getRazorpay = () => {
   const keyId = process.env.RAZORPAY_KEY_ID?.trim();
@@ -32,9 +33,14 @@ const paymentUnavailableMessage = () => {
   return "Online payments are not configured. Add Razorpay test keys to backend/.env or set PAYMENT_MODE=fake for development.";
 };
 
-const getViolationForPayment = async (id) => {
+const getViolationForPayment = async (id, user) => {
   if (!/^[a-f\d]{24}$/i.test(id || "")) return null;
-  return Violation.findById(id);
+  const filters = [{ user: user._id }];
+  const vehiclePattern = vehicleNumberPattern(user.vehicle?.vehicleNumber);
+  if (vehiclePattern) {
+    filters.push({ user: null, vehicleNumber: vehiclePattern });
+  }
+  return Violation.findOne({ _id: id, $or: filters });
 };
 
 export const createViolationPaymentOrder = async (req, res) => {
@@ -44,7 +50,7 @@ export const createViolationPaymentOrder = async (req, res) => {
   }
 
   try {
-    const violation = await getViolationForPayment(req.params.id);
+    const violation = await getViolationForPayment(req.params.id, req.user);
     if (!violation) {
       return res.status(404).json({ message: "Violation not found" });
     }
@@ -162,7 +168,7 @@ export const verifyViolationPayment = async (req, res) => {
     }
 
     try {
-      const violation = await getViolationForPayment(req.params.id);
+      const violation = await getViolationForPayment(req.params.id, req.user);
       if (!violation) {
         return res.status(404).json({ message: "Violation not found" });
       }
@@ -224,7 +230,7 @@ export const verifyViolationPayment = async (req, res) => {
   }
 
   try {
-    const violation = await getViolationForPayment(req.params.id);
+    const violation = await getViolationForPayment(req.params.id, req.user);
     if (!violation) {
       return res.status(404).json({ message: "Violation not found" });
     }

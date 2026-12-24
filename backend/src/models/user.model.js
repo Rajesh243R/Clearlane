@@ -1,5 +1,27 @@
 import mongoose from "mongoose";
 
+const vehicleSchema = new mongoose.Schema(
+  {
+    vehicleNumber: {
+      type: String,
+      required: true,
+      trim: true,
+      uppercase: true,
+    },
+    vehicleType: {
+      type: String,
+      enum: ["car", "bike"],
+      required: true,
+    },
+    makeModel: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+  },
+  { _id: false }
+);
+
 const userSchema = new mongoose.Schema(
   {
     name: {
@@ -24,6 +46,10 @@ const userSchema = new mongoose.Schema(
       enum: ["user", "admin"],
       default: "user",
     },
+    vehicle: {
+      type: vehicleSchema,
+      default: undefined,
+    },
     token: {
       type: String,
       default: null,
@@ -31,6 +57,11 @@ const userSchema = new mongoose.Schema(
     },
   },
   { timestamps: true }
+);
+
+userSchema.index(
+  { "vehicle.vehicleNumber": 1 },
+  { unique: true, sparse: true }
 );
 
 export default mongoose.model("User", userSchema);

@@ -6,7 +6,6 @@ import "../styles/payment.css";
 
 const Payment = () => {
   const [violations, setViolations] = useState([]);
-  const [vehicleNumber, setVehicleNumber] = useState("");
   const [selectedId, setSelectedId] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -36,14 +35,6 @@ const Payment = () => {
     [selectedId, violations]
   );
 
-  const filteredViolations = useMemo(() => {
-    const search = vehicleNumber.trim().toLowerCase();
-    if (!search) return violations;
-    return violations.filter((item) =>
-      String(item.vehicleNumber || "").toLowerCase().includes(search)
-    );
-  }, [vehicleNumber, violations]);
-
   const amount = Number(selectedViolation?.fineAmount) || 0;
 
   return (
@@ -70,29 +61,18 @@ const Payment = () => {
               <div className="payment-state">Loading fine records…</div>
             ) : (
               <>
-                <label className="payment-field payment-vehicle-search">
-                  <span>Vehicle number</span>
-                  <input
-                    type="text"
-                    value={vehicleNumber}
-                    onChange={(event) => setVehicleNumber(event.target.value)}
-                    placeholder="Enter vehicle number"
-                  />
-                </label>
-
                 <div className="payment-violation-list-heading">
                   <h3>Violation list</h3>
                   <span>
-                    {filteredViolations.length}{" "}
-                    {filteredViolations.length === 1 ? "record" : "records"}
+                    {violations.length}{" "}
+                    {violations.length === 1 ? "record" : "records"}
                   </span>
                 </div>
 
-                {filteredViolations.length ? (
+                {violations.length ? (
                   <div className="payment-violation-list">
-                    {filteredViolations.map((item) => {
-                      const originalIndex = violations.indexOf(item);
-                      const id = String(item._id || `index-${originalIndex}`);
+                    {violations.map((item, index) => {
+                      const id = String(item._id || `index-${index}`);
                       const isSelected = id === selectedId;
                       const isPaid = item.paymentStatus === "paid";
                       return (
@@ -121,9 +101,7 @@ const Payment = () => {
                   </div>
                 ) : (
                   <div className="payment-state">
-                    {vehicleNumber.trim()
-                      ? "No violations match this vehicle number."
-                      : "No violations found."}
+                    No fines found for your registered vehicle.
                   </div>
                 )}
               </>

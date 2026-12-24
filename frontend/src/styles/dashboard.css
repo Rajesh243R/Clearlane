@@ -8,6 +8,147 @@
   padding: 36px 40px 60px;
 }
 
+.user-dashboard-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 24px;
+}
+
+.user-dashboard-eyebrow {
+  color: var(--primary-dark);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.user-dashboard-header h1 {
+  margin: 5px 0;
+  color: var(--text);
+  font-size: 26px;
+}
+
+.user-dashboard-header p {
+  margin: 0;
+  color: var(--text-3);
+  font-size: 13px;
+}
+
+.registered-vehicle-card {
+  display: flex;
+  min-width: 210px;
+  flex-direction: column;
+  gap: 5px;
+  padding: 14px 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--surface);
+}
+
+.registered-vehicle-card span,
+.registered-vehicle-card small {
+  color: var(--text-3);
+  font-size: 11px;
+  text-transform: capitalize;
+}
+
+.registered-vehicle-card strong {
+  color: var(--text);
+  font-family: 'DM Mono', monospace;
+}
+
+.user-history-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.user-history-stats article,
+.user-history-panel {
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.user-history-stats article {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px 20px;
+}
+
+.user-history-stats span {
+  color: var(--text-2);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.user-history-stats strong {
+  color: var(--text);
+  font-size: 25px;
+}
+
+.user-history-panel {
+  overflow: hidden;
+}
+
+.user-history-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 22px;
+  border-bottom: 1px solid var(--border);
+}
+
+.user-history-heading h2 {
+  margin: 0 0 4px;
+  color: var(--text);
+  font-size: 17px;
+}
+
+.user-history-heading p {
+  margin: 0;
+  color: var(--text-3);
+  font-size: 12px;
+}
+
+.user-history-heading button {
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  color: var(--text-2);
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 8px 12px;
+}
+
+.user-history-heading button:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+.user-history-table-wrap {
+  overflow-x: auto;
+}
+
+.user-history-state {
+  margin: 0;
+  padding: 42px 20px;
+  color: var(--text-3);
+  text-align: center;
+}
+
+.user-history-error {
+  color: var(--danger);
+}
+
 .dashboard-chart-card {
   margin-bottom: 28px;
   padding: 22px 24px;

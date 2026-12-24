@@ -24,6 +24,7 @@ API.interceptors.response.use(
     if (error.response?.status === 401 && !isLoginRequest && localStorage.getItem("token")) {
       localStorage.removeItem("token");
       localStorage.removeItem("role");
+      localStorage.removeItem("vehicleComplete");
       if (
         window.location.pathname !== "/" &&
         window.location.pathname !== "/register" &&

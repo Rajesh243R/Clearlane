@@ -17,7 +17,17 @@ const Login = () => {
       const res = await API.post("/users/login", { email, password });
       localStorage.setItem("token", res.data.token);
       localStorage.setItem("role", res.data.role);
-      navigate(res.data.role === "admin" ? "/admin" : "/home");
+      localStorage.setItem(
+        "vehicleComplete",
+        String(Boolean(res.data.vehicleComplete))
+      );
+      navigate(
+        res.data.role === "admin"
+          ? "/admin"
+          : res.data.vehicleComplete
+            ? "/dashboard"
+            : "/vehicle-details"
+      );
     } catch (error) {
       console.error("Login failed:", error);
       const message = error.response?.data?.message

@@ -4,6 +4,7 @@ import "../styles/navbar.css";
 
 const Navbar = () => {
   const navigate = useNavigate();
+  const isAdmin = localStorage.getItem("role") === "admin";
 
   const logout = async () => {
     try {
@@ -16,6 +17,7 @@ const Navbar = () => {
     } finally {
       localStorage.removeItem("token");
       localStorage.removeItem("role");
+      localStorage.removeItem("vehicleComplete");
       navigate("/");
     }
   };
@@ -23,11 +25,18 @@ const Navbar = () => {
   return (
     <nav className="navbar">
       <div className="navbar-left">
-        <span className="logo" onClick={() => navigate("/home")}>ClearLane</span>
-        <Link to="/detect" className="nav-link">Detect Violation</Link>
-        <Link to="/services" className="nav-link">Services</Link>
-        <Link to="/penalties" className="nav-link">Penalties</Link>
-        <Link to="/payment" className="nav-link">Pay Fine</Link>
+        <Link to={isAdmin ? "/admin" : "/dashboard"} className="logo">ClearLane</Link>
+        {isAdmin ? (
+          <>
+            <Link to="/admin" className="nav-link">Overall Analysis</Link>
+            <Link to="/detect" className="nav-link">File Violation</Link>
+          </>
+        ) : (
+          <>
+            <Link to="/dashboard" className="nav-link">My History</Link>
+            <Link to="/payment" className="nav-link">Pay Fine</Link>
+          </>
+        )}
       </div>
       <button className="logout-btn" onClick={logout}>Logout</button>
     </nav>
