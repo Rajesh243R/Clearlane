@@ -16,11 +16,12 @@ function App() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/" element={<Login />} />
+        <Route path="/" element={<Home />} />
+        <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="/vehicle-details" element={<ProtectedRoute userOnly vehicleSetup redirectTo="/"><VehicleDetails /></ProtectedRoute>} />
         <Route path="/admin-login" element={<AdminLogin />} />
-        <Route path="/home" element={<ProtectedRoute><Home /></ProtectedRoute>} />
+        <Route path="/home" element={<Home />} />
         <Route path="/dashboard" element={<ProtectedRoute userOnly redirectTo="/admin"><Dashboard /></ProtectedRoute>} />
         <Route path="/detect" element={<ProtectedRoute adminOnly redirectTo="/dashboard"><DetectViolation /></ProtectedRoute>} />
         <Route path="/services" element={<ProtectedRoute adminOnly redirectTo="/dashboard"><Services /></ProtectedRoute>} />

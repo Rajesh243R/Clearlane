@@ -181,13 +181,25 @@ const useCountUp = (target) => {
 };
 
 const Home = () => {
+  const [isAuthenticated, setIsAuthenticated] = useState(
+    Boolean(sessionStorage.getItem("token"))
+  );
+  const isAdmin = sessionStorage.getItem("role") === "admin";
   const [violations, setViolations] = useState([]);
   const [loading, setLoading] = useState(true);
   const [dataError, setDataError] = useState("");
+  const platformPath = isAuthenticated ? (isAdmin ? "/admin" : "/dashboard") : "/login";
+  const reportPath = isAuthenticated && isAdmin ? "/detect" : "/login";
+  const getStartedPath = isAuthenticated ? platformPath : "/register";
 
   useEffect(() => {
+    if (!isAuthenticated) {
+      setLoading(false);
+      return undefined;
+    }
+
     let active = true;
-    API.get("/violations/payable")
+    API.get(isAdmin ? "/violations/admin/all" : "/violations/payable")
       .then((response) => {
         if (!Array.isArray(response.data?.data)) {
           throw new Error("The traffic report response was not a list.");
@@ -197,7 +209,12 @@ const Home = () => {
       .catch((error) => {
         console.error("Failed to load homepage traffic reports:", error);
         if (active) {
-          setDataError(error.response?.data?.message || "Traffic report data is unavailable.");
+          if (error.response?.status === 401) {
+            setIsAuthenticated(false);
+            setDataError("");
+          } else {
+            setDataError(error.response?.data?.message || "Traffic report data is unavailable.");
+          }
         }
       })
       .finally(() => {
@@ -207,7 +224,7 @@ const Home = () => {
     return () => {
       active = false;
     };
-  }, []);
+  }, [isAuthenticated, isAdmin]);
 
   const analytics = useMemo(() => {
     const totals = violations.reduce((result, record) => {
@@ -256,8 +273,8 @@ const Home = () => {
             <h1 id="cc-heading">INTELLIGENT TRAFFIC.<br /><span>SAFER TOMORROW.</span></h1>
             <p>Transforming traffic monitoring through smart detection, rule-based verification and centralized traffic management.</p>
             <div className="cc-hero-actions">
-              <Link to="/detect" className="cc-button cc-button--primary">Explore Platform <span aria-hidden="true">↗</span></Link>
-              <Link to="/detect" className="cc-button cc-button--outline">Report a Violation <span aria-hidden="true">＋</span></Link>
+              <Link to={platformPath} className="cc-button cc-button--primary">Explore Platform <span aria-hidden="true">↗</span></Link>
+              <Link to={reportPath} className="cc-button cc-button--outline">Report a Violation <span aria-hidden="true">＋</span></Link>
             </div>
           </div>
 
@@ -269,29 +286,34 @@ const Home = () => {
               <div className="cc-panel-heading">
                 <div><span className="cc-eyebrow">NETWORK OVERVIEW</span><h2>Report activity</h2></div>
                 <span className={`cc-data-state${dataError ? " is-error" : ""}`}>
-                  <i /> {loading ? "SYNCING" : dataError ? "UNAVAILABLE" : "REPORT DATA"}
+                  <i /> {loading ? "SYNCING" : !isAuthenticated ? "SIGN IN REQUIRED" : dataError ? "UNAVAILABLE" : "REPORT DATA"}
                 </span>
               </div>
               <div className="cc-stat-grid">
                 {statCards.map((card) => (
                   <div className={`cc-stat cc-stat--${card.tone}`} key={card.label}>
                     <span>{card.label}</span>
-                    <strong>{loading ? "—" : dataError ? "—" : card.value.toLocaleString()}</strong>
+                    <strong>{loading || !isAuthenticated || dataError ? "—" : card.value.toLocaleString()}</strong>
                     <small>{card.note}</small>
                   </div>
                 ))}
               </div>
               {dataError && <p className="cc-panel-message">{dataError}</p>}
-              <div className="cc-panel-footnote">Review status is not provided by the current traffic report service.</div>
+              <div className="cc-panel-footnote">
+                {!isAuthenticated && "Sign in to view report data. "}
+                Review status is not provided by the current traffic report service.
+              </div>
             </section>
 
             <section className="cc-panel cc-panel--categories" aria-label="Violation category analytics">
               <div className="cc-panel-heading">
                 <div><span className="cc-eyebrow">DETECTION ANALYTICS</span><h2>Violation categories</h2></div>
-                <span className="cc-chart-total">{loading || dataError ? "—" : violations.length} <small>reports</small></span>
+                <span className="cc-chart-total">{loading || !isAuthenticated || dataError ? "—" : violations.length} <small>reports</small></span>
               </div>
               {loading ? (
                 <p className="cc-panel-message">Loading traffic report data…</p>
+              ) : !isAuthenticated ? (
+                <p className="cc-panel-message">Sign in to view recorded report analytics.</p>
               ) : dataError ? (
                 <p className="cc-panel-message">Categories unavailable until the report service responds.</p>
               ) : analytics.categories.length ? (
@@ -325,21 +347,21 @@ const Home = () => {
               <span className="cc-feature-icon">⌖</span>
               <h3>Manual Detection</h3>
               <p>Report traffic violations with vehicle details and supporting evidence.</p>
-              <Link to="/detect">Open detection center <span aria-hidden="true">↗</span></Link>
+              <Link to={reportPath}>Open detection center <span aria-hidden="true">↗</span></Link>
             </article>
             <article className="cc-feature-card">
               <span className="cc-feature-index">02 / VERIFY</span>
               <span className="cc-feature-icon">✓</span>
               <h3>Rule-Based Verification</h3>
               <p>Organize and verify reports against consistent traffic violation rules.</p>
-              <Link to="/home#workflow">See verification workflow <span aria-hidden="true">↗</span></Link>
+              <Link to="/#workflow">See verification workflow <span aria-hidden="true">↗</span></Link>
             </article>
             <article className="cc-feature-card">
               <span className="cc-feature-index">03 / MANAGE</span>
               <span className="cc-feature-icon">▤</span>
               <h3>Centralized Management</h3>
               <p>Manage reports, authority reviews and fine information in one platform.</p>
-              <Link to="/services">Explore services <span aria-hidden="true">↗</span></Link>
+              <Link to={isAuthenticated ? "/services" : "/login"}>Explore services <span aria-hidden="true">↗</span></Link>
             </article>
           </div>
         </section>
@@ -369,14 +391,14 @@ const Home = () => {
         <section className="cc-join">
           <div><span className="cc-eyebrow">THE CITY MOVES BETTER TOGETHER</span><h2>BUILDING SAFER ROADS,<br /><span>TOGETHER.</span></h2></div>
           <p>Join the movement towards smarter and more responsible traffic management.</p>
-          <Link to="/detect" className="cc-button cc-button--primary">Get Started <span aria-hidden="true">↗</span></Link>
+          <Link to={getStartedPath} className="cc-button cc-button--primary">Get Started <span aria-hidden="true">↗</span></Link>
         </section>
       </main>
 
       <footer className="cc-footer" id="contact">
-        <Link to="/home" className="cc-footer-brand"><span className="cc-brand-mark">C</span> CLEARLANE</Link>
+        <Link to="/" className="cc-footer-brand"><span className="cc-brand-mark">C</span> CLEARLANE</Link>
         <span>Traffic intelligence for safer streets.</span>
-        <div><Link to="/services">Services</Link><Link to="/detect">Detection Center</Link><Link to="/">Sign in</Link></div>
+        <div><Link to={isAuthenticated ? "/services" : "/login"}>Services</Link><Link to={reportPath}>Detection Center</Link><Link to="/login">Sign in</Link></div>
         <small>© 2026 ClearLane · Traffic management platform</small>
       </footer>
     </div>

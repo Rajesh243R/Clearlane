@@ -72,7 +72,7 @@ const AdminLogin = () => {
           <div className="login-divider">
             <span>Not an administrator?</span>
           </div>
-          <Link to="/">
+          <Link to="/login">
             <span className="register-link-btn">Return to user sign in</span>
           </Link>
         </div>
