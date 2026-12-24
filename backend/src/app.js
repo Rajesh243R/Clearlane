@@ -36,7 +36,7 @@ app.use("/api/services", serviceRoutes);
 
 const startServer = async () => {
   await mongoose.connect(
-    process.env.MONGO_URI || "mongodb://127.0.0.1:27017/hawk_react"
+    process.env.MONGO_URI || "mongodb://127.0.0.1:27017/clearlane"
   );
   console.log(`MongoDB connected to "${mongoose.connection.name}"`);
 

@@ -23,7 +23,7 @@ const createAdmin = async () => {
   }
 
   await mongoose.connect(
-    process.env.MONGO_URI || "mongodb://127.0.0.1:27017/hawk_react"
+    process.env.MONGO_URI || "mongodb://127.0.0.1:27017/clearlane"
   );
 
   const existingUser = await User.findOne({ email });

@@ -56,7 +56,7 @@ From the repository root, copy the example configuration:
 Copy-Item .\backend\.env.example .\backend\.env
 ```
 
-The example uses the local database `mongodb://127.0.0.1:27017/hawk_react`. If you use MongoDB Atlas, replace `MONGO_URI` with your own connection string and ensure your network access rules allow the backend to connect.
+The example uses the local database `mongodb://127.0.0.1:27017/clearlane`. If you use MongoDB Atlas, replace `MONGO_URI` with your own connection string and ensure your network access rules allow the backend to connect. Existing local data in `hawk_react` is not migrated automatically; to keep using it, set `MONGO_URI` to the old database connection string or migrate the data to `clearlane`.
 
 Never commit `backend/.env` or put credentials in `.env.example`.
 
