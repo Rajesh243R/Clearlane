@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import Login from "./pages/Login.jsx";
 import Register from "./pages/Register.jsx";
 import Home from "./pages/Home.jsx";
@@ -10,11 +10,29 @@ import Penalties from "./pages/Penalties.jsx";
 import Admin from "./pages/Admin.jsx";
 import AdminLogin from "./pages/AdminLogin.jsx";
 import Payment from "./pages/Payment.jsx";
+import BackButton from "./components/BackButton.jsx";
 import ProtectedRoute from "./components/ProtectedRoute.jsx";
+
+const navbarRoutes = new Set([
+  "/",
+  "/home",
+  "/dashboard",
+  "/detect",
+  "/services",
+  "/penalties",
+  "/admin",
+  "/payment",
+]);
+
+const StandaloneBackButton = () => {
+  const { pathname } = useLocation();
+  return navbarRoutes.has(pathname) ? null : <BackButton />;
+};
 
 function App() {
   return (
     <BrowserRouter>
+      <StandaloneBackButton />
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/login" element={<Login />} />

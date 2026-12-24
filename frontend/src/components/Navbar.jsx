@@ -1,5 +1,6 @@
 import { Link, useNavigate } from "react-router-dom";
 import API from "../api/api";
+import BackButton from "./BackButton.jsx";
 import "../styles/navbar.css";
 
 const Navbar = ({ commandCenter = false }) => {
@@ -27,6 +28,7 @@ const Navbar = ({ commandCenter = false }) => {
   return (
     <nav className={`navbar${commandCenter ? " navbar--command" : ""}`}>
       <div className="navbar-left">
+        <BackButton inline />
         {commandCenter ? (
           <>
             <Link to="/home" className="logo">ClearLane</Link>
