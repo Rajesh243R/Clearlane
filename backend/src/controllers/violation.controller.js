@@ -5,6 +5,7 @@ import { assessViolations } from "../config/violationRules.js";
 import {
   isValidVehicleNumber,
   normalizeVehicleNumber,
+  vehicleNumberPattern,
 } from "../utils/vehicleNumber.js";
 import { userViolationFilter } from "../utils/violationAccess.js";
 
@@ -269,6 +270,34 @@ export const getPayableViolations = async (req, res) => {
     console.error("Failed to fetch payable violations:", error);
     res.status(500).json({
       message: "Failed to fetch payable violations",
+    });
+  }
+};
+
+export const lookupViolationsByVehicle = async (req, res) => {
+  const normalizedVehicleNumber = normalizeVehicleNumber(
+    req.body?.vehicleNumber
+  );
+  if (!isValidVehicleNumber(normalizedVehicleNumber)) {
+    return res.status(400).json({
+      message: "Enter a valid vehicle registration number",
+    });
+  }
+
+  try {
+    const violations = await Violation.find(
+      { vehicleNumber: vehicleNumberPattern(normalizedVehicleNumber) },
+      "_id vehicleNumber vehicleType violationType violationTypes location fineAmount paymentStatus detectedAt paidAt"
+    ).sort({ detectedAt: -1 });
+
+    return res.json({
+      message: "Vehicle fine details fetched successfully",
+      data: violations,
+    });
+  } catch (error) {
+    console.error("Failed to look up vehicle fines:", error);
+    return res.status(500).json({
+      message: "Vehicle fine details could not be loaded",
     });
   }
 };

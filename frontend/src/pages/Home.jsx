@@ -133,19 +133,25 @@ const CityScene = () => (
       <path d="M394 234h43v27" /><path d="M1009 534h-43v-27" />
       <circle cx="394" cy="234" r="5" fill="#16d9f2" /><circle cx="1009" cy="534" r="5" fill="#16d9f2" />
     </g>
-    <g className="city-car city-car--one" transform="rotate(23 720 410)">
-      <rect x="686" y="188" width="24" height="42" rx="8" fill="#16d9f2" />
-      <rect x="690" y="194" width="16" height="13" rx="3" fill="#143047" />
-      <path d="M690 224h16" stroke="#fff" strokeWidth="2" />
+    <g transform="rotate(23 720 410)">
+      <g className="city-car city-car--one">
+        <rect x="686" y="188" width="24" height="42" rx="8" fill="#16d9f2" />
+        <rect x="690" y="194" width="16" height="13" rx="3" fill="#143047" />
+        <path d="M690 224h16" stroke="#fff" strokeWidth="2" />
+      </g>
     </g>
-    <g className="city-car city-car--two" transform="rotate(23 720 410)">
-      <rect x="751" y="586" width="24" height="42" rx="8" fill="#f3b84b" />
-      <rect x="755" y="592" width="16" height="13" rx="3" fill="#143047" />
-      <path d="M755 622h16" stroke="#fff" strokeWidth="2" />
+    <g transform="rotate(23 720 410)">
+      <g className="city-car city-car--two">
+        <rect x="751" y="586" width="24" height="42" rx="8" fill="#f3b84b" />
+        <rect x="755" y="592" width="16" height="13" rx="3" fill="#143047" />
+        <path d="M755 622h16" stroke="#fff" strokeWidth="2" />
+      </g>
     </g>
-    <g className="city-car city-car--three" transform="rotate(23 720 410)">
-      <rect x="739" y="90" width="21" height="37" rx="7" fill="#eaf4f5" />
-      <rect x="743" y="96" width="13" height="12" rx="3" fill="#143047" />
+    <g transform="rotate(23 720 410)">
+      <g className="city-car city-car--three">
+        <rect x="739" y="90" width="21" height="37" rx="7" fill="#eaf4f5" />
+        <rect x="743" y="96" width="13" height="12" rx="3" fill="#143047" />
+      </g>
     </g>
   </svg>
 );

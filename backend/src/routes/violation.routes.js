@@ -4,6 +4,7 @@ import {
   getAllViolations,
   getMyViolations,
   getPayableViolations,
+  lookupViolationsByVehicle,
 } from "../controllers/violation.controller.js";
 import {
   authenticate,
@@ -29,6 +30,13 @@ router.get(
   requireUser,
   requireRegisteredVehicle,
   getPayableViolations
+);
+router.post(
+  "/lookup",
+  authenticate,
+  requireUser,
+  requireRegisteredVehicle,
+  lookupViolationsByVehicle
 );
 router.get("/admin/all", authenticate, requireAdmin, getAllViolations);
 

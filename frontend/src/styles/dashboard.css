@@ -96,6 +96,55 @@
   overflow: hidden;
 }
 
+.user-lookup-panel {
+  margin-bottom: 20px;
+}
+
+.vehicle-lookup-form {
+  display: grid;
+  gap: 8px;
+  padding: 18px 22px;
+  border-bottom: 1px solid var(--border);
+}
+
+.vehicle-lookup-form > label {
+  color: var(--text-2);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.vehicle-lookup-form > div {
+  display: flex;
+  gap: 10px;
+}
+
+.vehicle-lookup-form input {
+  min-width: 0;
+  flex: 1;
+  text-transform: uppercase;
+}
+
+.vehicle-lookup-form button {
+  border: 0;
+  border-radius: var(--r-md);
+  background: var(--primary);
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+  padding: 0 16px;
+}
+
+.vehicle-lookup-form button:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+.vehicle-lookup-form small {
+  color: var(--text-3);
+  font-size: 11px;
+}
+
 .user-history-heading {
   display: flex;
   align-items: center;
@@ -545,4 +594,6 @@
   .stats-grid     { grid-template-columns: 1fr 1fr; gap: 10px; }
   .stat-card      { padding: 16px 18px; }
   .stat-card-value { font-size: 24px; }
+  .vehicle-lookup-form > div { flex-direction: column; }
+  .vehicle-lookup-form button { min-height: 42px; }
 }

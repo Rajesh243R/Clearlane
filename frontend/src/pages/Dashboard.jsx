@@ -9,6 +9,11 @@ const Dashboard = () => {
   const [violations, setViolations] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [lookupVehicleNumber, setLookupVehicleNumber] = useState("");
+  const [lookupViolations, setLookupViolations] = useState([]);
+  const [lookupLoading, setLookupLoading] = useState(false);
+  const [lookupError, setLookupError] = useState("");
+  const [lookupComplete, setLookupComplete] = useState(false);
 
   const fetchHistory = useCallback(async () => {
     setError("");
@@ -34,6 +39,31 @@ const Dashboard = () => {
     fetchHistory();
   }, [fetchHistory]);
 
+  const searchVehicleFines = async (event) => {
+    event.preventDefault();
+    setLookupLoading(true);
+    setLookupError("");
+    setLookupViolations([]);
+    setLookupComplete(false);
+    try {
+      const response = await API.post("/violations/lookup", {
+        vehicleNumber: lookupVehicleNumber,
+      });
+      if (!Array.isArray(response.data?.data)) {
+        throw new Error("The vehicle fine lookup returned an invalid response.");
+      }
+      setLookupViolations(response.data.data);
+      setLookupComplete(true);
+    } catch (lookupFailure) {
+      setLookupError(
+        lookupFailure.response?.data?.message ||
+          "Fine details could not be loaded."
+      );
+    } finally {
+      setLookupLoading(false);
+    }
+  };
+
   const unpaidFine = violations.reduce(
     (total, item) =>
       item.paymentStatus === "paid"
@@ -50,7 +80,7 @@ const Dashboard = () => {
           <div>
             <span className="user-dashboard-eyebrow">My account</span>
             <h1>My Violation History</h1>
-            <p>Only records linked to your registered vehicle are shown.</p>
+            <p>Your history is below; you can also check fines by another vehicle number.</p>
           </div>
           {profile?.vehicle && (
             <div className="registered-vehicle-card">
@@ -73,6 +103,81 @@ const Dashboard = () => {
             <span>Unpaid fines</span>
             <strong>₹{unpaidFine.toLocaleString("en-IN")}</strong>
           </article>
+        </section>
+
+        <section className="user-history-panel user-lookup-panel">
+          <div className="user-history-heading">
+            <div>
+              <h2>Check fines by vehicle number</h2>
+              <p>Search recorded fine details for any vehicle registration number.</p>
+            </div>
+          </div>
+          <form className="vehicle-lookup-form" onSubmit={searchVehicleFines}>
+            <label htmlFor="fine-lookup-number">Vehicle registration number</label>
+            <div>
+              <input
+                id="fine-lookup-number"
+                className="se-input"
+                type="search"
+                value={lookupVehicleNumber}
+                onChange={(event) => {
+                  setLookupVehicleNumber(event.target.value.toUpperCase());
+                  setLookupComplete(false);
+                  setLookupViolations([]);
+                  setLookupError("");
+                }}
+                placeholder="e.g. KA 46 FJ 4455"
+                autoCapitalize="characters"
+                maxLength={20}
+                required
+              />
+              <button type="submit" disabled={lookupLoading}>
+                {lookupLoading ? "Checking…" : "Check fines"}
+              </button>
+            </div>
+            <small>Owner and contact details are not shown.</small>
+          </form>
+
+          {lookupError ? (
+            <p className="user-history-state user-history-error" role="alert">
+              {lookupError}
+            </p>
+          ) : lookupComplete && lookupViolations.length === 0 ? (
+            <p className="user-history-state" role="status">
+              No fine records found for this vehicle number.
+            </p>
+          ) : lookupViolations.length > 0 ? (
+            <div className="user-history-table-wrap">
+              <table className="violation-table">
+                <thead>
+                  <tr>
+                    <th>Vehicle</th>
+                    <th>Violation</th>
+                    <th>Location</th>
+                    <th>Fine</th>
+                    <th>Payment status</th>
+                    <th>Detected</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {lookupViolations.map((item) => (
+                    <tr key={item._id}>
+                      <td>{item.vehicleNumber}</td>
+                      <td>{item.violationType}</td>
+                      <td>{item.location || "—"}</td>
+                      <td>₹{Number(item.fineAmount || 0).toLocaleString("en-IN")}</td>
+                      <td>{item.paymentStatus || "unpaid"}</td>
+                      <td>
+                        {item.detectedAt
+                          ? new Date(item.detectedAt).toLocaleDateString()
+                          : "—"}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : null}
         </section>
 
         <section className="user-history-panel">

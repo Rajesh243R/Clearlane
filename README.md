@@ -144,6 +144,7 @@ All API paths are relative to `/api`, except the `/home` health check.
 | `POST` | `/violations/detect` | Administrator | Assess and save a violation with photo evidence |
 | `GET` | `/violations/mine` | User | List the signed-in user's violation history |
 | `GET` | `/violations/payable` | User | List the signed-in user's payable violations |
+| `POST` | `/violations/lookup` | User | Look up fine records by any vehicle number; owner details are not returned |
 | `GET` | `/violations/all` | Administrator | List violations |
 | `GET` | `/violations/admin/all` | Administrator | List administrator records |
 | `POST` | `/payments/violations/:id/order` | User | Create or resume a payment order for the user's vehicle |

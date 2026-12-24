@@ -1,6 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
 import API from "../api/api";
 import Navbar from "../components/Navbar.jsx";
+import {
+  normalizeVehicleNumber,
+  parseVehicleNumberSearch,
+} from "../utils/vehicleSearch";
 import "../styles/admin.css";
 
 const Admin = () => {
@@ -8,6 +12,7 @@ const Admin = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [search, setSearch] = useState("");
+  const [vehicleSearch, setVehicleSearch] = useState("");
   const [typeFilter, setTypeFilter] = useState("All");
 
   const fetchViolations = async () => {
@@ -33,11 +38,19 @@ const Admin = () => {
     [violations]
   );
 
+  const searchedVehicleNumbers = useMemo(
+    () => parseVehicleNumberSearch(vehicleSearch),
+    [vehicleSearch]
+  );
+
   const filteredViolations = useMemo(() => {
     const query = search.trim().toLowerCase();
     return violations.filter((item) => {
       const matchesType =
         typeFilter === "All" || item.violationType === typeFilter;
+      const matchesVehicle =
+        !searchedVehicleNumbers.size ||
+        searchedVehicleNumbers.has(normalizeVehicleNumber(item.vehicleNumber));
       const matchesSearch =
         !query ||
         [
@@ -49,9 +62,9 @@ const Admin = () => {
         ]
           .filter(Boolean)
           .some((value) => String(value).toLowerCase().includes(query));
-      return matchesType && matchesSearch;
+      return matchesType && matchesVehicle && matchesSearch;
     });
-  }, [violations, search, typeFilter]);
+  }, [violations, search, searchedVehicleNumbers, typeFilter]);
 
   const totalFine = violations.reduce(
     (sum, item) => sum + (Number(item.fineAmount) || 0),
@@ -291,6 +304,17 @@ const Admin = () => {
                 </option>
               ))}
             </select>
+            <label className="admin-vehicle-search">
+              <span>Search multiple vehicle numbers</span>
+              <textarea
+                className="se-input"
+                rows={2}
+                placeholder={"Enter numbers separated by commas or new lines"}
+                value={vehicleSearch}
+                onChange={(event) => setVehicleSearch(event.target.value)}
+              />
+              <small>Spaces and hyphens in registration numbers are ignored.</small>
+            </label>
           </div>
 
           {loading ? (
@@ -321,6 +345,14 @@ const Admin = () => {
                       </td>
                       <td data-label="Vehicle">
                         <strong>{item.vehicleNumber || "—"}</strong>
+                        <small className="admin-vehicle-meta">
+                          {[
+                            item.user?.vehicle?.vehicleType || item.vehicleType,
+                            item.user?.vehicle?.makeModel,
+                          ]
+                            .filter(Boolean)
+                            .join(" · ") || "Vehicle details unavailable"}
+                        </small>
                       </td>
                       <td data-label="Violation">
                         <span className="admin-badge">{item.violationType || "Unknown"}</span>

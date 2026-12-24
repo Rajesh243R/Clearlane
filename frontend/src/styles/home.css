@@ -832,15 +832,15 @@
 }
 
 .city-car--one {
-  animation: cc-vehicle-one 12s linear infinite;
+  animation: cc-vehicle-down 12s linear infinite;
 }
 
 .city-car--two {
-  animation: cc-vehicle-two 15s linear infinite;
+  animation: cc-vehicle-up 15s linear infinite;
 }
 
 .city-car--three {
-  animation: cc-vehicle-three 18s linear infinite;
+  animation: cc-vehicle-long 18s linear infinite;
 }
 
 .cc-section {
@@ -1117,19 +1117,19 @@
   to { transform: scaleX(1); }
 }
 
-@keyframes cc-vehicle-one {
-  from { transform: rotate(23deg) translate(0, 0); }
-  to { transform: rotate(23deg) translate(0, 370px); }
+@keyframes cc-vehicle-down {
+  from { transform: translateY(0); }
+  to { transform: translateY(370px); }
 }
 
-@keyframes cc-vehicle-two {
-  from { transform: rotate(23deg) translate(0, 0); }
-  to { transform: rotate(23deg) translate(0, -370px); }
+@keyframes cc-vehicle-up {
+  from { transform: translateY(0); }
+  to { transform: translateY(-370px); }
 }
 
-@keyframes cc-vehicle-three {
-  from { transform: rotate(23deg) translate(0, 0); }
-  to { transform: rotate(23deg) translate(0, 550px); }
+@keyframes cc-vehicle-long {
+  from { transform: translateY(0); }
+  to { transform: translateY(550px); }
 }
 
 @media (max-width: 1050px) {
@@ -1463,16 +1463,18 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .city-scene,
-  .cc-kicker > span,
-  .cc-feed-status > span,
-  .cc-panel,
-  .cc-bar > span,
-  .city-car {
-    animation: none !important;
+  .command-center .city-car--one {
+    animation-duration: 12s !important;
+    animation-iteration-count: infinite !important;
   }
 
-  .cc-hero-content {
-    animation: none !important;
+  .command-center .city-car--two {
+    animation-duration: 15s !important;
+    animation-iteration-count: infinite !important;
+  }
+
+  .command-center .city-car--three {
+    animation-duration: 18s !important;
+    animation-iteration-count: infinite !important;
   }
 }
