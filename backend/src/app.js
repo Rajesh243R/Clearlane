@@ -17,6 +17,7 @@ import paymentRoutes from "./routes/payment.routes.js";
 import serviceRoutes from "./routes/service.routes.js";
 
 const app = express();
+app.set("trust proxy", 1);
 
 // Middlewares
 app.use(cors());

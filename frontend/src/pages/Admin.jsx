@@ -1,10 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
 import API from "../api/api";
+import Navbar from "../components/Navbar.jsx";
 import "../styles/admin.css";
 
 const Admin = () => {
-  const navigate = useNavigate();
   const [violations, setViolations] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -41,7 +40,13 @@ const Admin = () => {
         typeFilter === "All" || item.violationType === typeFilter;
       const matchesSearch =
         !query ||
-        [item.vehicleNumber, item.violationType, item.location]
+        [
+          item.vehicleNumber,
+          item.violationType,
+          item.location,
+          item.user?.name,
+          item.user?.email,
+        ]
           .filter(Boolean)
           .some((value) => String(value).toLowerCase().includes(query));
       return matchesType && matchesSearch;
@@ -57,10 +62,68 @@ const Admin = () => {
     violations.map((item) => item.location).filter(Boolean)
   ).size;
 
+  const violationAnalysis = useMemo(() => {
+    const totals = new Map();
+    violations.forEach((record) => {
+      const types = record.violationTypes?.length
+        ? record.violationTypes
+        : String(record.violationType || "")
+            .split(",")
+            .map((type) => type.trim());
+      [...new Set(types)]
+        .filter((type) => type && type.toLowerCase() !== "no violation")
+        .forEach((type) => totals.set(type, (totals.get(type) || 0) + 1));
+    });
+    return [...totals.entries()].sort((left, right) => right[1] - left[1]);
+  }, [violations]);
+
+  const userAnalysis = useMemo(() => {
+    const totals = new Map();
+    violations.forEach((record) => {
+      const userId = record.user?._id || "unassigned";
+      const label = record.user
+        ? `${record.user.name} (${record.user.email})`
+        : "Unassigned vehicle";
+      const current = totals.get(userId) || { label, count: 0 };
+      current.count += 1;
+      totals.set(userId, current);
+    });
+    return [...totals.values()].sort((left, right) => right.count - left.count);
+  }, [violations]);
+
+  const chartColors = [
+    "#00a878",
+    "#4f8cff",
+    "#ff9f43",
+    "#8b6be8",
+    "#e45c68",
+    "#1ba3b8",
+    "#dc64a3",
+    "#7b9c36",
+    "#d5a300",
+  ];
+  const pieTotal = violationAnalysis.reduce(
+    (total, [, count]) => total + count,
+    0
+  );
+  let pieAngle = 0;
+  const pieBackground = pieTotal
+    ? `conic-gradient(${violationAnalysis
+        .map(([, count], index) => {
+          const start = pieAngle;
+          pieAngle += (count / pieTotal) * 360;
+          return `${chartColors[index % chartColors.length]} ${start}deg ${pieAngle}deg`;
+        })
+        .join(", ")})`
+    : "var(--surface-2)";
+  const highestUserCount = userAnalysis[0]?.count || 0;
+
   const exportCsv = () => {
     const rows = [
-      ["Vehicle Number", "Violation Type", "Location", "Fine Amount", "Detected At"],
+      ["Vehicle Owner", "Email", "Vehicle Number", "Violation Type", "Location", "Fine Amount", "Detected At"],
       ...filteredViolations.map((item) => [
+        item.user?.name || "Unassigned",
+        item.user?.email || "",
         item.vehicleNumber || "",
         item.violationType || "",
         item.location || "",
@@ -85,20 +148,9 @@ const Admin = () => {
     URL.revokeObjectURL(url);
   };
 
-  const logout = async () => {
-    try {
-      await API.post("/users/logout");
-    } catch (logoutError) {
-      console.error("Failed to invalidate admin session:", logoutError);
-    } finally {
-      localStorage.removeItem("token");
-      localStorage.removeItem("role");
-      navigate("/admin-login");
-    }
-  };
-
   return (
     <>
+      <Navbar />
       <main className="admin-page">
         <header className="admin-header">
           <div>
@@ -109,9 +161,6 @@ const Admin = () => {
           <div className="admin-header-actions">
             <button type="button" className="admin-refresh" onClick={fetchViolations}>
               Refresh data
-            </button>
-            <button type="button" className="admin-refresh" onClick={logout}>
-              Sign out
             </button>
           </div>
         </header>
@@ -139,6 +188,73 @@ const Admin = () => {
           </article>
         </section>
 
+        <section className="admin-charts" aria-label="Overall violation analysis">
+          <article className="admin-chart-card">
+            <div className="admin-chart-heading">
+              <div>
+                <h2>Violations by type</h2>
+                <p>Overall distribution across recorded reports</p>
+              </div>
+              <strong>{pieTotal} total</strong>
+            </div>
+            {pieTotal ? (
+              <div className="admin-pie-layout">
+                <div
+                  className="admin-pie-chart"
+                  style={{ background: pieBackground }}
+                  role="img"
+                  aria-label={`Chart showing ${pieTotal} violations by type`}
+                />
+                <ul className="admin-chart-legend">
+                  {violationAnalysis.map(([type, count], index) => (
+                    <li key={type}>
+                      <span
+                        style={{
+                          backgroundColor:
+                            chartColors[index % chartColors.length],
+                        }}
+                      />
+                      <span>{type}</span>
+                      <strong>{count}</strong>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : (
+              <p className="admin-chart-empty">No violations to analyze yet.</p>
+            )}
+          </article>
+
+          <article className="admin-chart-card">
+            <div className="admin-chart-heading">
+              <div>
+                <h2>History by user</h2>
+                <p>Violation reports grouped by registered owner</p>
+              </div>
+              <strong>{userAnalysis.length} groups</strong>
+            </div>
+            {userAnalysis.length ? (
+              <ul className="admin-user-chart">
+                {userAnalysis.map((item) => (
+                  <li key={item.label}>
+                    <span title={item.label}>{item.label}</span>
+                    <div className="admin-user-chart-track">
+                      <span
+                        style={{
+                          width: `${(item.count / highestUserCount) * 100}%`,
+                        }}
+                      />
+                    </div>
+                    <strong>{item.count}</strong>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="admin-chart-empty">No user history to analyze yet.</p>
+            )}
+          </article>
+        </section>
+
         <section className="admin-records">
           <div className="admin-records-heading">
             <div>
@@ -159,7 +275,7 @@ const Admin = () => {
             <input
               className="se-input"
               type="search"
-              placeholder="Search vehicle, type or location"
+              placeholder="Search owner, vehicle, type or location"
               value={search}
               onChange={(event) => setSearch(event.target.value)}
             />
@@ -188,6 +304,7 @@ const Admin = () => {
               <table className="admin-table">
                 <thead>
                   <tr>
+                    <th>Vehicle Owner</th>
                     <th>Vehicle</th>
                     <th>Violation</th>
                     <th>Location</th>
@@ -198,6 +315,10 @@ const Admin = () => {
                 <tbody>
                   {filteredViolations.map((item, index) => (
                     <tr key={item._id || `${item.vehicleNumber}-${index}`}>
+                      <td data-label="Vehicle owner">
+                        <strong>{item.user?.name || "Unassigned"}</strong>
+                        <small className="admin-owner-email">{item.user?.email || ""}</small>
+                      </td>
                       <td data-label="Vehicle">
                         <strong>{item.vehicleNumber || "—"}</strong>
                       </td>

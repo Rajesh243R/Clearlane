@@ -11,13 +11,22 @@ const Register = () => {
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
-  const handleRegister = async (e) => {
-    e.preventDefault();
+  const handleRegister = async (event) => {
+    event.preventDefault();
     setLoading(true);
     try {
-      await API.post("/users/register", { name, email, password });
-      alert("Registration successful");
-      navigate("/");
+      const response = await API.post("/users/register", {
+        name,
+        email,
+        password,
+      });
+      sessionStorage.setItem("token", response.data.token);
+      sessionStorage.setItem("role", response.data.role);
+      sessionStorage.setItem(
+        "vehicleComplete",
+        String(response.data.vehicleComplete)
+      );
+      navigate("/vehicle-details");
     } catch (error) {
       alert(error.response?.data?.message || "Registration failed");
     } finally {
@@ -28,40 +37,40 @@ const Register = () => {
   return (
     <div className="auth-page">
       <div className="auth-card">
-
-        {/* Brand */}
         <div className="auth-brand">ClearLane</div>
-
+        <p className="registration-step">Step 1 of 2</p>
         <h2>Create account</h2>
-        <p className="auth-sub">Join the ClearLane monitoring platform</p>
+        <p className="auth-sub">Start by entering your account details.</p>
 
         <form onSubmit={handleRegister}>
           <div className="input-group">
-            <label className="input-label">Full Name</label>
+            <label className="input-label" htmlFor="registration-name">Full Name</label>
             <input
+              id="registration-name"
               className="se-input"
               type="text"
               placeholder="John Smith"
               value={name}
-              onChange={(e) => setName(e.target.value)}
+              onChange={(event) => setName(event.target.value)}
               required
             />
           </div>
 
           <div className="input-group">
-            <label className="input-label">Email Address</label>
+            <label className="input-label" htmlFor="registration-email">Email Address</label>
             <input
+              id="registration-email"
               className="se-input"
               type="email"
               placeholder="you@example.com"
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={(event) => setEmail(event.target.value)}
               required
             />
           </div>
 
           <div className="input-group">
-            <label className="input-label">Password</label>
+            <label className="input-label" htmlFor="registration-password">Password</label>
             <div className="password-input-wrapper">
               <input
                 id="registration-password"
@@ -69,7 +78,7 @@ const Register = () => {
                 type={showPassword ? "text" : "password"}
                 placeholder="••••••••"
                 value={password}
-                onChange={(e) => setPassword(e.target.value)}
+                onChange={(event) => setPassword(event.target.value)}
                 minLength={8}
                 pattern="(?=.*[0-9])(?=.*[^A-Za-z0-9]).{8,}"
                 title="Use at least 8 characters, including a number and a special symbol."
@@ -101,16 +110,14 @@ const Register = () => {
             style={{ marginTop: "10px" }}
             disabled={loading}
           >
-            {loading ? "Creating account…" : "Create Account →"}
+            {loading ? "Creating account…" : "Continue →"}
           </button>
         </form>
 
         <div className="auth-divider" />
-
         <p className="auth-redirect">
           Already have an account? <Link to="/">Sign in</Link>
         </p>
-
       </div>
     </div>
   );

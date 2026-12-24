@@ -36,3 +36,17 @@ export const requireAdmin = (req, res, next) => {
   }
   return next();
 };
+
+export const requireUser = (req, res, next) => {
+  if (req.user?.role !== "user") {
+    return res.status(403).json({ message: "User account access required" });
+  }
+  return next();
+};
+
+export const requireRegisteredVehicle = (req, res, next) => {
+  if (!req.user?.vehicle?.vehicleNumber) {
+    return res.status(409).json({ message: "Register a vehicle to continue" });
+  }
+  return next();
+};

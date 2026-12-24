@@ -1,6 +1,12 @@
 import { GoogleGenAI } from "@google/genai";
 import Violation from "../models/violation.model.js";
+import User from "../models/user.model.js";
 import { assessViolations } from "../config/violationRules.js";
+import {
+  isValidVehicleNumber,
+  normalizeVehicleNumber,
+} from "../utils/vehicleNumber.js";
+import { userViolationFilter } from "../utils/violationAccess.js";
 
 let aiClient;
 let aiApiKey;
@@ -49,12 +55,23 @@ export const detectViolation = async (req, res) => {
       additionalViolations = [],
     } = req.body || {};
 
-    const normalizedVehicleNumber =
-      typeof vehicleNumber === "string" ? vehicleNumber.trim() : "";
+    const normalizedVehicleNumber = normalizeVehicleNumber(vehicleNumber);
     const parsedSpeed = Number(speed);
 
-    if (!normalizedVehicleNumber) {
-      return res.status(400).json({ message: "Vehicle number is required" });
+    if (!["car", "bike"].includes(vehicleType)) {
+      return res.status(400).json({ message: "Vehicle type must be either car or bike" });
+    }
+
+    if (!isValidVehicleNumber(normalizedVehicleNumber)) {
+      return res.status(400).json({ message: "A valid vehicle number is required" });
+    }
+
+    if (
+      typeof imageUrl !== "string" ||
+      !/^data:image\/[a-z0-9.+-]+;base64,/i.test(imageUrl) ||
+      imageUrl.length > 5_600_000
+    ) {
+      return res.status(400).json({ message: "Photo evidence is required and must be 4 MB or smaller" });
     }
 
     if (
@@ -87,6 +104,17 @@ export const detectViolation = async (req, res) => {
       return res.status(400).json({ message: error.message });
     }
     const { violationTypes, violationType, fineAmount } = assessment;
+    const vehicleOwner = await User.findOne({
+      "vehicle.vehicleNumber": normalizedVehicleNumber,
+    });
+    if (
+      vehicleOwner &&
+      vehicleOwner.vehicle.vehicleType !== vehicleType
+    ) {
+      return res.status(400).json({
+        message: "Vehicle type does not match the registered vehicle",
+      });
+    }
 
     // Clean structured prompt (faster response)
     const prompt = `
@@ -129,13 +157,14 @@ Provide 1 safety recommendation.
     }
 
     const violation = await Violation.create({
+      user: vehicleOwner?._id || null,
       vehicleNumber: normalizedVehicleNumber,
       vehicleType,
       violationTypes: violationTypes.length ? violationTypes : ["No Violation"],
       violationType,
       location: typeof location === "string" ? location.trim() : "",
       fineAmount,
-      imageUrl: imageUrl || ""
+      imageUrl
     });
 
     res.json({
@@ -158,7 +187,41 @@ Provide 1 safety recommendation.
 export const getAllViolations = async (req, res) => {
   try {
 
-    const violations = await Violation.find().sort({ detectedAt: -1 });
+    const violations = await Violation.find(
+      {},
+      "_id user vehicleNumber vehicleType violationType violationTypes imageUrl location fineAmount paymentStatus detectedAt paidAt"
+    )
+      .populate("user", "name email vehicle")
+      .sort({ detectedAt: -1 })
+      .lean();
+    const unlinkedNumbers = [
+      ...new Set(
+        violations
+          .filter((violation) => !violation.user)
+          .map((violation) =>
+            normalizeVehicleNumber(violation.vehicleNumber)
+          )
+          .filter(Boolean)
+      ),
+    ];
+    if (unlinkedNumbers.length) {
+      const owners = await User.find({
+        "vehicle.vehicleNumber": { $in: unlinkedNumbers },
+      })
+        .select("name email vehicle")
+        .lean();
+      const ownersByVehicle = new Map(
+        owners.map((owner) => [owner.vehicle.vehicleNumber, owner])
+      );
+      violations.forEach((violation) => {
+        if (!violation.user) {
+          violation.user =
+            ownersByVehicle.get(
+              normalizeVehicleNumber(violation.vehicleNumber)
+            ) || null;
+        }
+      });
+    }
 
     res.json({
       message: "Violations fetched successfully",
@@ -175,11 +238,27 @@ export const getAllViolations = async (req, res) => {
   }
 };
 
+export const getMyViolations = async (req, res) => {
+  try {
+    const violations = await Violation.find(
+      userViolationFilter(req.user),
+      "_id vehicleNumber vehicleType violationType violationTypes imageUrl location fineAmount paymentStatus detectedAt paidAt"
+    ).sort({ detectedAt: -1 });
+    res.json({
+      message: "Your violations fetched successfully",
+      data: violations,
+    });
+  } catch (error) {
+    console.error("Failed to fetch user violations:", error);
+    res.status(500).json({ message: "Failed to fetch your violations" });
+  }
+};
+
 export const getPayableViolations = async (req, res) => {
   try {
     const violations = await Violation.find(
-      {},
-      "_id vehicleNumber violationType location fineAmount paymentStatus"
+      userViolationFilter(req.user),
+      "_id vehicleNumber vehicleType violationType location fineAmount paymentStatus detectedAt"
     ).sort({ detectedAt: -1 });
 
     res.json({

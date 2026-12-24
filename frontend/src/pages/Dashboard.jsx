@@ -1,171 +1,129 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import API from "../api/api";
 import Navbar from "../components/Navbar.jsx";
 import ViolationPayment from "../components/ViolationPayment.jsx";
 import "../styles/dashboard.css";
 
 const Dashboard = () => {
+  const [profile, setProfile] = useState(null);
   const [violations, setViolations] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  useEffect(() => {
-    fetchViolations();
-  }, []);
-
-  const fetchViolations = async () => {
+  const fetchHistory = useCallback(async () => {
     setError("");
     try {
-      const res = await API.get("/violations/all");
-      setViolations(res.data?.data || []);
-
-    } catch (error) {
-      console.error("Failed to fetch violations:", error);
-      setError(error.response?.data?.message || "Failed to load violations.");
+      const [profileResponse, violationsResponse] = await Promise.all([
+        API.get("/users/profile"),
+        API.get("/violations/mine"),
+      ]);
+      setProfile(profileResponse.data);
+      setViolations(violationsResponse.data?.data || []);
+    } catch (fetchError) {
+      console.error("Failed to fetch account history:", fetchError);
+      setError(
+        fetchError.response?.data?.message ||
+          "Your account history could not be loaded."
+      );
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
-  // -----------------------------
-  // TOTAL FINE
-  // -----------------------------
-  const totalFine = violations.reduce(
-    (sum, v) => sum + (v.fineAmount || 0),
+  useEffect(() => {
+    fetchHistory();
+  }, [fetchHistory]);
+
+  const unpaidFine = violations.reduce(
+    (total, item) =>
+      item.paymentStatus === "paid"
+        ? total
+        : total + (Number(item.fineAmount) || 0),
     0
   );
-
-  const violationAnalysis = useMemo(() => {
-    const totals = new Map();
-    violations.forEach((record) => {
-      const types = record.violationTypes?.length
-        ? record.violationTypes
-        : String(record.violationType || "").split(",").map((type) => type.trim());
-      [...new Set(types)]
-        .filter((type) => type && type.toLowerCase() !== "no violation")
-        .forEach((type) => totals.set(type, (totals.get(type) || 0) + 1));
-    });
-    return [...totals.entries()].sort((left, right) => right[1] - left[1]);
-  }, [violations]);
-
-  const pieColors = ["#00e5a0", "#4f8cff", "#ff9f43", "#a78bfa", "#f87171", "#22d3ee", "#f472b6", "#a3e635", "#facc15", "#94a3b8"];
-  const pieTotal = violationAnalysis.reduce((total, [, count]) => total + count, 0);
-  let pieAngle = 0;
-  const pieBackground = pieTotal
-    ? `conic-gradient(${violationAnalysis.map(([, count], index) => {
-      const start = pieAngle;
-      pieAngle += (count / pieTotal) * 360;
-      return `${pieColors[index % pieColors.length]} ${start}deg ${pieAngle}deg`;
-    }).join(", ")})`
-    : "var(--surface-2)";
 
   return (
     <>
       <Navbar />
-
-      <div className="dashboard-container">
-        <h1>Violation Dashboard</h1>
-
-        {/* ---------------- STATS ---------------- */}
-        <div className="stats-grid">
-
-          <div className="stat-card">
-            <h3>Total Violations</h3>
-            <p>{violations.length}</p>
+      <main className="dashboard-container">
+        <header className="user-dashboard-header">
+          <div>
+            <span className="user-dashboard-eyebrow">My account</span>
+            <h1>My Violation History</h1>
+            <p>Only records linked to your registered vehicle are shown.</p>
           </div>
-
-          <div className="stat-card blue">
-            <h3>Total Fine</h3>
-            <p>₹{totalFine}</p>
-          </div>
-
-        </div>
-
-        <section className="dashboard-chart-card" aria-labelledby="violation-analysis-heading">
-          <div className="dashboard-chart-header">
-            <div>
-              <h2 id="violation-analysis-heading">Violation Analysis</h2>
-              <p>Recorded violations by type</p>
+          {profile?.vehicle && (
+            <div className="registered-vehicle-card">
+              <span>Registered vehicle</span>
+              <strong>{profile.vehicle.vehicleNumber}</strong>
+              <small>
+                {profile.vehicle.vehicleType}
+                {profile.vehicle.makeModel ? ` · ${profile.vehicle.makeModel}` : ""}
+              </small>
             </div>
-            <span>{pieTotal} total</span>
-          </div>
-          {pieTotal ? (
-            <div className="dashboard-chart-content">
-              <div
-                className="violation-pie-chart"
-                style={{ background: pieBackground }}
-                role="img"
-                aria-label={`Pie chart of ${pieTotal} recorded violations by type`}
-              />
-              <ul className="violation-chart-legend">
-                {violationAnalysis.map(([type, count], index) => (
-                  <li key={type}>
-                    <span
-                      className="violation-legend-dot"
-                      style={{ backgroundColor: pieColors[index % pieColors.length] }}
-                    />
-                    <span>{type}</span>
-                    <strong>{count} · {Math.round((count / pieTotal) * 100)}%</strong>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ) : (
-            <p className="dashboard-chart-empty">No violations to analyze yet.</p>
           )}
+        </header>
+
+        <section className="user-history-stats" aria-label="Your violation summary">
+          <article>
+            <span>My violations</span>
+            <strong>{violations.length}</strong>
+          </article>
+          <article>
+            <span>Unpaid fines</span>
+            <strong>₹{unpaidFine.toLocaleString("en-IN")}</strong>
+          </article>
         </section>
 
-        {/* ---------------- TABLE ---------------- */}
-        {loading ? (
-          <p className="loading">Loading...</p>
-        ) : error ? (
-          <p className="loading">{error}</p>
-        ) : (
-          <div className="table-card">
-            <table className="violation-table">
-              <thead>
-                <tr>
-                  <th>Vehicle Number</th>
-                  <th>Violation Type</th>
-                  <th>Location</th>
-                  <th>Fine Amount</th>
-                  <th>Payment</th>
-                </tr>
-              </thead>
+        <section className="user-history-panel">
+          <div className="user-history-heading">
+            <div>
+              <h2>My records</h2>
+              <p>Violation records and payments for your vehicle</p>
+            </div>
+            <button type="button" onClick={fetchHistory} disabled={loading}>
+              Refresh
+            </button>
+          </div>
 
-              <tbody>
-                {violations.length === 0 ? (
+          {loading ? (
+            <p className="user-history-state">Loading your history…</p>
+          ) : error ? (
+            <p className="user-history-state user-history-error">{error}</p>
+          ) : violations.length === 0 ? (
+            <p className="user-history-state">No violations found for your vehicle.</p>
+          ) : (
+            <div className="user-history-table-wrap">
+              <table className="violation-table">
+                <thead>
                   <tr>
-                    <td colSpan="5" className="empty">
-                      No violations found
-                    </td>
+                    <th>Vehicle</th>
+                    <th>Violation</th>
+                    <th>Location</th>
+                    <th>Fine</th>
+                    <th>Status</th>
+                    <th>Payment</th>
                   </tr>
-                ) : (
-                  violations.map((v, index) => (
-                    <tr key={v._id || index}>
-                      <td>{v.vehicleNumber}</td>
-
+                </thead>
+                <tbody>
+                  {violations.map((item) => (
+                    <tr key={item._id}>
+                      <td>{item.vehicleNumber}</td>
+                      <td>{item.violationType}</td>
+                      <td>{item.location || "—"}</td>
+                      <td>₹{Number(item.fineAmount || 0).toLocaleString("en-IN")}</td>
+                      <td>{item.paymentStatus || "unpaid"}</td>
                       <td>
-                        <span className="badge">
-                          {v.violationType}
-                        </span>
-                      </td>
-
-                      <td>{v.location}</td>
-
-                      <td>₹{v.fineAmount}</td>
-                      <td>
-                        <ViolationPayment violation={v} onPaid={fetchViolations} />
+                        <ViolationPayment violation={item} onPaid={fetchHistory} />
                       </td>
                     </tr>
-                  ))
-                )}
-              </tbody>
-
-            </table>
-          </div>
-        )}
-      </div>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+      </main>
     </>
   );
 };

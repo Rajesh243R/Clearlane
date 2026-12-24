@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
 
 const violationSchema = new mongoose.Schema({
+  user: { type: mongoose.Schema.Types.ObjectId, ref: "User", default: null },
   vehicleNumber: { type: String, required: true, trim: true },
   vehicleType: String,
   violationType: { type: String, required: true },

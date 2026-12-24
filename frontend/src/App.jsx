@@ -2,6 +2,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Login from "./pages/Login.jsx";
 import Register from "./pages/Register.jsx";
 import Home from "./pages/Home.jsx";
+import VehicleDetails from "./pages/VehicleDetails.jsx";
 import Dashboard from "./pages/Dashboard.jsx";
 import DetectViolation from "./pages/DetectViolation.jsx";
 import Services from "./pages/Services.jsx";
@@ -17,14 +18,15 @@ function App() {
       <Routes>
         <Route path="/" element={<Login />} />
         <Route path="/register" element={<Register />} />
+        <Route path="/vehicle-details" element={<ProtectedRoute userOnly vehicleSetup redirectTo="/"><VehicleDetails /></ProtectedRoute>} />
         <Route path="/admin-login" element={<AdminLogin />} />
         <Route path="/home" element={<ProtectedRoute><Home /></ProtectedRoute>} />
-        <Route path="/dashboard" element={<ProtectedRoute adminOnly redirectTo="/home"><Dashboard /></ProtectedRoute>} />
-        <Route path="/detect" element={<ProtectedRoute><DetectViolation /></ProtectedRoute>} />
-        <Route path="/services" element={<ProtectedRoute><Services /></ProtectedRoute>} />
-        <Route path="/penalties" element={<ProtectedRoute><Penalties /></ProtectedRoute>} />
-        <Route path="/admin" element={<ProtectedRoute adminOnly redirectTo="/admin-login"><Admin /></ProtectedRoute>} />
-        <Route path="/payment" element={<ProtectedRoute><Payment /></ProtectedRoute>} />
+        <Route path="/dashboard" element={<ProtectedRoute userOnly redirectTo="/admin"><Dashboard /></ProtectedRoute>} />
+        <Route path="/detect" element={<ProtectedRoute adminOnly redirectTo="/dashboard"><DetectViolation /></ProtectedRoute>} />
+        <Route path="/services" element={<ProtectedRoute adminOnly redirectTo="/dashboard"><Services /></ProtectedRoute>} />
+        <Route path="/penalties" element={<ProtectedRoute adminOnly redirectTo="/dashboard"><Penalties /></ProtectedRoute>} />
+        <Route path="/admin" element={<ProtectedRoute adminOnly redirectTo="/dashboard"><Admin /></ProtectedRoute>} />
+        <Route path="/payment" element={<ProtectedRoute userOnly redirectTo="/admin"><Payment /></ProtectedRoute>} />
       </Routes>
     </BrowserRouter>
   );

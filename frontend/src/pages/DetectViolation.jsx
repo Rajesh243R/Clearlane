@@ -1,9 +1,6 @@
 import { useState, useEffect, useRef } from "react";
-import { createWorker } from "tesseract.js";
 import API from "../api/api";
 import Navbar from "../components/Navbar.jsx";
-import ViolationPayment from "../components/ViolationPayment.jsx";
-import { extractIndianLicensePlate } from "../utils/licensePlate";
 import {
   ADDITIONAL_VIOLATION_OPTIONS,
   calculateViolationAssessment,
@@ -11,7 +8,7 @@ import {
 import "../styles/detect.css";
 
 const DetectViolation = () => {
-  const isAdmin = localStorage.getItem("role") === "admin";
+  const isAdmin = sessionStorage.getItem("role") === "admin";
   /* ---- Manual form state ---- */
   const [vehicleType,   setVehicleType]   = useState("");
   const [vehicleNumber, setVehicleNumber] = useState("");
@@ -27,8 +24,6 @@ const DetectViolation = () => {
   const [evidenceFileName, setEvidenceFileName] = useState("");
   const [evidenceError, setEvidenceError] = useState("");
   const [cameraError, setCameraError] = useState("");
-  const [plateReadStatus, setPlateReadStatus] = useState("");
-  const [plateReading, setPlateReading] = useState(false);
   const [cameraStream, setCameraStream] = useState(null);
   const videoRef = useRef(null);
 
@@ -97,7 +92,6 @@ const DetectViolation = () => {
     }
     setEvidenceImage(image);
     setEvidenceFileName("Camera capture");
-    setPlateReadStatus("");
     setCameraStream(null);
     setCameraError("");
     setEvidenceError("");
@@ -122,7 +116,6 @@ const DetectViolation = () => {
     reader.onload = () => {
       setEvidenceImage(reader.result);
       setEvidenceFileName(file.name);
-      setPlateReadStatus("");
       setCameraStream(null);
       setCameraError("");
     };
@@ -133,38 +126,15 @@ const DetectViolation = () => {
   const removeEvidence = () => {
     setEvidenceImage("");
     setEvidenceFileName("");
-    setPlateReadStatus("");
     setEvidenceError("");
-  };
-
-  const detectVehicleNumber = async () => {
-    setPlateReading(true);
-    setPlateReadStatus("");
-    let worker;
-
-    try {
-      worker = await createWorker("eng");
-      const { data } = await worker.recognize(evidenceImage);
-      const plate = extractIndianLicensePlate(data.text);
-
-      if (!plate) {
-        setPlateReadStatus("No clear Indian plate number was found. Try a sharper image.");
-        return;
-      }
-
-      setVehicleNumber(plate);
-      setPlateReadStatus(`Read ${plate}. Please verify it before submitting.`);
-    } catch (error) {
-      console.error("Plate OCR failed:", error);
-      setPlateReadStatus("Plate reading failed. Please enter the number manually.");
-    } finally {
-      await worker?.terminate();
-      setPlateReading(false);
-    }
   };
 
   const submitViolation = async (e) => {
     e.preventDefault();
+    if (!evidenceImage) {
+      setEvidenceError("Photo evidence is required to file a violation complaint.");
+      return;
+    }
     setManualLoading(true);
     try {
       const res = await API.post("/violations/detect", {
@@ -198,6 +168,9 @@ const DetectViolation = () => {
         paymentStatus: item.paymentStatus,
         detectedAt:    item.detectedAt,
         imageUrl:      item.imageUrl,
+        user:          item.user
+          ? { name: item.user.name, email: item.user.email }
+          : null,
       }));
       setAllViolations(records);
     } catch (err) {
@@ -217,8 +190,8 @@ const DetectViolation = () => {
 
         {/* ════════ PAGE HEADER ════════ */}
         <div className="detect-page-header">
-          <h1>Detection Center</h1>
-          <p>Enter vehicle details to check and record traffic violations</p>
+          <h1>File a Violation Complaint</h1>
+          <p>Enter the observed vehicle and violation details, then attach photo evidence.</p>
         </div>
 
         <div className="detect-panels">
@@ -227,8 +200,8 @@ const DetectViolation = () => {
             <div className="detect-panel-header">
               <div className="detect-panel-icon">🧾</div>
               <div>
-                <h2>Manual Detection</h2>
-                <span>Officer-entered vehicle data</span>
+                <h2>Record a Violation</h2>
+                <span>Admin-entered vehicle and incident details</span>
               </div>
             </div>
 
@@ -335,7 +308,7 @@ const DetectViolation = () => {
                 </div>
 
                 <div className="evidence-field">
-                  <label className="input-label">Photo Evidence (optional)</label>
+                  <label className="input-label">Photo Evidence (required)</label>
                   <div className="evidence-actions">
                     <button
                       type="button"
@@ -363,7 +336,7 @@ const DetectViolation = () => {
                       />
                     </label>
                   </div>
-                  <p className="evidence-help">Image files up to 4 MB</p>
+                  <p className="evidence-help">Attach an image up to 4 MB to submit this complaint.</p>
 
                   {cameraStream && (
                     <div className="evidence-preview">
@@ -372,19 +345,6 @@ const DetectViolation = () => {
                   )}
                   {evidenceImage && (
                     <>
-                      <div className="evidence-actions">
-                        <button
-                          type="button"
-                          className="evidence-button"
-                          onClick={detectVehicleNumber}
-                          disabled={plateReading}
-                        >
-                          {plateReading ? "Reading plate…" : "Auto-detect plate number"}
-                        </button>
-                      </div>
-                      {plateReadStatus && (
-                        <p className="evidence-help" role="status">{plateReadStatus}</p>
-                      )}
                       <div className="evidence-preview">
                         <img src={evidenceImage} alt="Selected violation evidence" />
                         <div className="evidence-preview-footer">
@@ -405,7 +365,7 @@ const DetectViolation = () => {
                   className="detect-submit-btn btn-manual"
                   disabled={manualLoading}
                 >
-                  {manualLoading ? "Detecting…" : "▶ Run Manual Check"}
+                  {manualLoading ? "Submitting…" : "Submit Violation Complaint"}
                 </button>
 
               </form>
@@ -450,7 +410,9 @@ const DetectViolation = () => {
                   {/* Body */}
                   <div className="history-body">
                     <div className="history-vehicle">{item.vehicleNumber}</div>
-                    <div className="history-meta">{item.violationType}</div>
+                    <div className="history-meta">
+                      {item.violationType} · {item.user?.name || "Unregistered vehicle"}
+                    </div>
                   </div>
 
                   {/* Right */}
@@ -461,10 +423,6 @@ const DetectViolation = () => {
                         ? new Date(item.detectedAt).toLocaleString()
                         : "—"}
                     </span>
-                    <ViolationPayment
-                      violation={item}
-                      onPaid={fetchAllViolations}
-                    />
                   </div>
 
                   {/* Evidence image */}

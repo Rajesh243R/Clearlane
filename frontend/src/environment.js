@@ -5,7 +5,7 @@ const isPrivateLanHost =
   ) || hostname.endsWith(".local");
 const isProduction = process.env.NODE_ENV === "production";
 
-const configuredApiUrl = process.env.REACT_APP_API_URL?.trim();
+const configuredApiUrl = process.env.REACT_APP_API_URL?.trim().replace(/\/+$/, "");
 const configuredServer = configuredApiUrl
   ? /^https?:\/\//i.test(configuredApiUrl)
     ? configuredApiUrl

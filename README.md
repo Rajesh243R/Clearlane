@@ -7,10 +7,11 @@ ClearLane is a web application for recording traffic violations, calculating fin
 ## Features
 
 - User registration and sign-in, plus a separate administrator sign-in.
+- Two-step user registration with one vehicle linked to each account.
 - Manual violation assessment with server-calculated fines for multiple violations.
 - Camera capture and image upload for violation evidence (maximum 4 MB per image).
-- Browser-based OCR for Indian vehicle plates. Officers should verify the detected plate before submitting.
-- Violation history, administrator dashboard, fine totals, and violation-type analysis.
+- Admin-only violation reporting with required photo evidence.
+- User-specific violation history and fine payments, plus administrator-wide charts and analysis.
 - Razorpay test-mode checkout with server-side signature and captured-payment verification.
 - Clearly labeled simulated payment checkout for local development; simulated payments are disabled in production.
 - Optional Gemini-generated reports and email delivery for service requests.
@@ -40,7 +41,6 @@ When multiple violations are selected, the backend validates each rule and adds 
 - **Backend:** Node.js, Express 5, and Mongoose
 - **Database:** MongoDB
 - **Payments:** Razorpay Node SDK (test mode)
-- **Plate OCR:** Tesseract.js, running in the browser
 
 ## Requirements
 
@@ -74,6 +74,8 @@ npm run create-admin
 
 If `ADMIN_PASSWORD` is not set, the script generates and prints a one-time initial password. Save it securely. If setting it yourself, use at least 12 characters. The script will not overwrite an existing account.
 
+Set `ADMIN_ACCESS_CODE` in `backend/.env` (or in your hosting provider's secret settings) to the 6-character alphanumeric access code. Admin sign-in uses only this code; keep it in server-side secrets, never frontend code, and do not commit it. Five incorrect attempts from one client are temporarily blocked.
+
 To reset an existing administrator's password, run this command in an interactive terminal. It prompts for the email and reads the new password twice without displaying it. The reset invalidates that administrator's current session:
 
 ```powershell
@@ -103,7 +105,7 @@ npm start
 
 The development frontend opens at `http://localhost:3000`. If `REACT_APP_API_URL` is unset, the development build uses the API on port 5000.
 
-Camera access requires a secure browser context (HTTPS, or localhost during development). OCR runs in the browser. Evidence images are sent to the API and stored with their violation records.
+Camera access requires a secure browser context (HTTPS, or localhost during development). Evidence images are sent to the API and stored with their violation records.
 
 ## Environment variables
 
@@ -120,7 +122,8 @@ Set backend variables in the ignored `backend/.env` for local work, or in your h
 | `EMAIL_USER` | No | Email account used for service-request notifications. |
 | `EMAIL_PASS` | No | Email app password used by the configured mail account. |
 | `ADMIN_EMAIL` | Admin setup only | Email for `npm run create-admin`. |
-| `ADMIN_PASSWORD` | Admin setup only | Optional initial password. If omitted, the setup script generates one. |
+| `ADMIN_PASSWORD` | Admin setup only | Optional password stored when creating the administrator account. It is not used to sign in. |
+| `ADMIN_ACCESS_CODE` | Admin sign-in | Server-side six-character alphanumeric verification code. |
 | `REACT_APP_API_URL` | No | Optional API origin; Render sets it through the Blueprint. |
 
 In development, the demo payment gateway is selected when Razorpay credentials are not configured. For Razorpay test checkout, set `PAYMENT_MODE=razorpay` and provide test keys. Fake payments are rejected in production. The API calculates the order amount from the saved violation; it does not trust a client-supplied amount or payment status.
@@ -132,17 +135,19 @@ All API paths are relative to `/api`, except the `/home` health check.
 | Method | Endpoint | Access | Purpose |
 | --- | --- | --- | --- |
 | `GET` | `/home` | Public | Health check |
-| `POST` | `/users/register` | Public | Register a user |
+| `POST` | `/users/register` | Public | Create a user account |
+| `PUT` | `/users/vehicle` | User | Register one vehicle after account creation |
 | `POST` | `/users/login` | Public | Sign in as a user |
-| `POST` | `/users/admin/login` | Public | Sign in as an administrator |
+| `POST` | `/users/admin/login` | Public | Sign in with the administrator access code |
 | `POST` | `/users/logout` | Authenticated | Sign out |
 | `GET` | `/users/profile` | Authenticated | Read the current profile |
-| `POST` | `/violations/detect` | Authenticated | Assess and save a violation |
-| `GET` | `/violations/payable` | Authenticated | List payable violations |
+| `POST` | `/violations/detect` | Administrator | Assess and save a violation with photo evidence |
+| `GET` | `/violations/mine` | User | List the signed-in user's violation history |
+| `GET` | `/violations/payable` | User | List the signed-in user's payable violations |
 | `GET` | `/violations/all` | Administrator | List violations |
 | `GET` | `/violations/admin/all` | Administrator | List administrator records |
-| `POST` | `/payments/violations/:id/order` | Authenticated | Create or resume a payment order |
-| `POST` | `/payments/violations/:id/verify` | Authenticated | Verify a captured payment |
+| `POST` | `/payments/violations/:id/order` | User | Create or resume a payment order for the user's vehicle |
+| `POST` | `/payments/violations/:id/verify` | User | Verify a captured payment for the user's vehicle |
 | `POST` | `/services/request` | Public | Submit a service request |
 
 ## Deploy on Render
@@ -152,8 +157,9 @@ The root [`render.yaml`](./render.yaml) Blueprint defines a Node API service and
 1. In Render, create a Blueprint from this repository and select the `main` branch.
 2. Provide `MONGO_URI` for a dedicated production database. Do not use a local development database.
 3. Provide Razorpay **test-mode** credentials if online test checkout is required. The Blueprint sets `PAYMENT_MODE=razorpay`; without valid keys, payment checkout will remain unavailable.
-4. After the API service deploys, create the initial administrator against the production database using the API service's shell. Do not reuse local database credentials.
-5. Configure optional Gemini and email credentials only if those features are needed.
+4. Set `ADMIN_ACCESS_CODE` in the API service's secret environment variables.
+5. After the API service deploys, create the initial administrator against the production database using the API service's shell. Do not reuse local database credentials.
+6. Configure optional Gemini and email credentials only if those features are needed.
 
 The Blueprint uses Render's free API plan. Free services can sleep when idle and have cold-start delays; select an always-on plan if continuous availability is required. Test-mode Razorpay does not charge real money.
 

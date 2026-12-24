@@ -1,12 +1,13 @@
 import express from "express";
 import {
   register,
+  registerVehicle,
   login,
   adminLogin,
   logout,
   getProfile
 } from "../controllers/user.controller.js";
-import { authenticate } from "../middleware/auth.js";
+import { authenticate, requireUser } from "../middleware/auth.js";
 
 const router = express.Router();
 
@@ -15,6 +16,7 @@ const router = express.Router();
  * @desc    Register new user
  */
 router.post("/register", register);
+router.put("/vehicle", authenticate, requireUser, registerVehicle);
 
 /**
  * @route   POST /api/users/login
