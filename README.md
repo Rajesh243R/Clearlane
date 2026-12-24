@@ -121,7 +121,7 @@ Set backend variables in the ignored `backend/.env` for local work, or in your h
 | `EMAIL_PASS` | No | Email app password used by the configured mail account. |
 | `ADMIN_EMAIL` | Admin setup only | Email for `npm run create-admin`. |
 | `ADMIN_PASSWORD` | Admin setup only | Optional initial password. If omitted, the setup script generates one. |
-| `REACT_APP_API_URL` | No | Optional API origin. Vercel uses the same-origin `/api` rewrite when this is unset; Render sets it through the Blueprint. |
+| `REACT_APP_API_URL` | No | Optional API origin; Render sets it through the Blueprint. |
 
 In development, the demo payment gateway is selected when Razorpay credentials are not configured. For Razorpay test checkout, set `PAYMENT_MODE=razorpay` and provide test keys. Fake payments are rejected in production. The API calculates the order amount from the saved violation; it does not trust a client-supplied amount or payment status.
 
@@ -145,23 +145,6 @@ All API paths are relative to `/api`, except the `/home` health check.
 | `POST` | `/payments/violations/:id/verify` | Authenticated | Verify a captured payment |
 | `POST` | `/services/request` | Public | Submit a service request |
 
-## Deploy on Vercel
-
-The root [`vercel.json`](./vercel.json) defines two Vercel Services:
-
-- `backend` serves public API requests under `/api/*`.
-- `frontend` serves the website, including React routes such as `/admin-login` and `/dashboard`.
-
-The browser calls `/api` on the same origin, so no service binding is needed. There are no server-side calls from one Vercel service to another; the API connects to MongoDB and Razorpay as external services.
-
-Import this repository into Vercel as a project with Services enabled. Add these project environment variables:
-
-- `MONGO_URI`: a production MongoDB connection string.
-- `PAYMENT_MODE=razorpay`, `RAZORPAY_KEY_ID`, and `RAZORPAY_KEY_SECRET` for Razorpay test checkout. Use test-mode credentials only.
-- `GEMINI_API_KEY`, `EMAIL_USER`, and `EMAIL_PASS` only if those integrations are required.
-
-Create the initial admin account using the production `MONGO_URI` from a trusted local terminal after configuring the Vercel environment. Do not use the development database. The Vercel Services feature is currently in beta.
-
 ## Deploy on Render
 
 The root [`render.yaml`](./render.yaml) Blueprint defines a Node API service and a React static site, including the API URL reference and a rewrite for client-side routes.
@@ -174,7 +157,7 @@ The root [`render.yaml`](./render.yaml) Blueprint defines a Node API service and
 
 The Blueprint uses Render's free API plan. Free services can sleep when idle and have cold-start delays; select an always-on plan if continuous availability is required. Test-mode Razorpay does not charge real money.
 
-For deployments outside Vercel and Render, set `REACT_APP_API_URL` to the public API origin before building the frontend:
+For deployments outside Render, set `REACT_APP_API_URL` to the public API origin before building the frontend:
 
 ```powershell
 cd .\frontend
