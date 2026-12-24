@@ -12,8 +12,7 @@ ClearLane is a web application for recording traffic violations, calculating fin
 - Camera capture and image upload for violation evidence (maximum 4 MB per image).
 - Admin-only violation reporting with required photo evidence.
 - User-specific violation history and fine payments, plus administrator-wide charts and analysis.
-- Razorpay test-mode checkout with server-side signature and captured-payment verification.
-- Clearly labeled simulated payment checkout for local development; simulated payments are disabled in production.
+- Clearly labeled simulated payment checkout for demo and testing use (no real money is charged).
 - Optional Gemini-generated reports and email delivery for service requests.
 
 ClearLane does not perform automated video-based violation detection.
@@ -40,7 +39,7 @@ When multiple violations are selected, the backend validates each rule and adds 
 - **Frontend:** React 19, React Router, Axios, and CSS
 - **Backend:** Node.js, Express 5, and Mongoose
 - **Database:** MongoDB
-- **Payments:** Razorpay Node SDK (test mode)
+- **Payments:** Built-in simulated demo checkout
 
 ## Requirements
 
@@ -115,9 +114,6 @@ Set backend variables in the ignored `backend/.env` for local work, or in your h
 | --- | --- | --- |
 | `PORT` | No | API port; defaults to `5000`. |
 | `MONGO_URI` | Yes outside local defaults | MongoDB connection string. |
-| `PAYMENT_MODE` | No | Use `razorpay` with Razorpay test credentials. Use `fake` only for local development. |
-| `RAZORPAY_KEY_ID` | For Razorpay checkout | Razorpay test-mode key ID; must start with `rzp_test_`. |
-| `RAZORPAY_KEY_SECRET` | For Razorpay checkout | Razorpay test-mode secret. Keep it private. |
 | `GEMINI_API_KEY` | No | Enables Gemini-generated violation reports. |
 | `EMAIL_USER` | No | Email account used for service-request notifications. |
 | `EMAIL_PASS` | No | Email app password used by the configured mail account. |
@@ -126,7 +122,7 @@ Set backend variables in the ignored `backend/.env` for local work, or in your h
 | `ADMIN_ACCESS_CODE` | Admin sign-in | Server-side six-character alphanumeric verification code. |
 | `REACT_APP_API_URL` | No | Optional API origin; Render sets it through the Blueprint. |
 
-In development, the demo payment gateway is selected when Razorpay credentials are not configured. For Razorpay test checkout, set `PAYMENT_MODE=razorpay` and provide test keys. Fake payments are rejected in production. The API calculates the order amount from the saved violation; it does not trust a client-supplied amount or payment status.
+Payments use the built-in simulated demo gateway. The API calculates the order amount from the saved violation; it does not trust a client-supplied amount or payment status.
 
 ## API overview
 
@@ -157,12 +153,11 @@ The root [`render.yaml`](./render.yaml) Blueprint defines a Node API service and
 
 1. In Render, create a Blueprint from this repository and select the `main` branch.
 2. Provide `MONGO_URI` for a dedicated production database. Do not use a local development database.
-3. Provide Razorpay **test-mode** credentials if online test checkout is required. The Blueprint sets `PAYMENT_MODE=razorpay`; without valid keys, payment checkout will remain unavailable.
-4. Set `ADMIN_ACCESS_CODE` in the API service's secret environment variables.
-5. After the API service deploys, create the initial administrator against the production database using the API service's shell. Do not reuse local database credentials.
-6. Configure optional Gemini and email credentials only if those features are needed.
+3. Set `ADMIN_ACCESS_CODE` in the API service's secret environment variables.
+4. After the API service deploys, create the initial administrator against the production database using the API service's shell. Do not reuse local database credentials.
+5. Configure optional Gemini and email credentials only if those features are needed.
 
-The Blueprint uses Render's free API plan. Free services can sleep when idle and have cold-start delays; select an always-on plan if continuous availability is required. Test-mode Razorpay does not charge real money.
+The Blueprint uses Render's free API plan. Free services can sleep when idle and have cold-start delays; select an always-on plan if continuous availability is required.
 
 For deployments outside Render, set `REACT_APP_API_URL` to the public API origin before building the frontend:
 

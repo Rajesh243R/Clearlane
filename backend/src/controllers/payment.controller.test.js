@@ -21,10 +21,9 @@ const createResponse = () => {
   return { response, result };
 };
 
-test("createViolationPaymentOrder scopes lookup to the user and creates a fake order in development", async () => {
+test("createViolationPaymentOrder scopes lookup to the user and creates a fake order", async () => {
   const originalFindOne = Violation.findOne;
   const originalNodeEnv = process.env.NODE_ENV;
-  const originalPaymentMode = process.env.PAYMENT_MODE;
 
   const violationId = "507f1f77bcf86cd799439011";
   const user = {
@@ -42,8 +41,7 @@ test("createViolationPaymentOrder scopes lookup to the user and creates a fake o
     async save() {},
   };
 
-  process.env.NODE_ENV = "development";
-  process.env.PAYMENT_MODE = "fake";
+  process.env.NODE_ENV = "production";
   Violation.findOne = async (filter) => {
     assert.equal(filter._id, violationId);
     assert.equal(Array.isArray(filter.$or), true);
@@ -68,8 +66,6 @@ test("createViolationPaymentOrder scopes lookup to the user and creates a fake o
     Violation.findOne = originalFindOne;
     if (originalNodeEnv === undefined) delete process.env.NODE_ENV;
     else process.env.NODE_ENV = originalNodeEnv;
-    if (originalPaymentMode === undefined) delete process.env.PAYMENT_MODE;
-    else process.env.PAYMENT_MODE = originalPaymentMode;
   }
 });
 
@@ -77,7 +73,6 @@ test("verifyViolationPayment marks a matching fake order as paid", async () => {
   const originalFindOne = Violation.findOne;
   const originalFindOneAndUpdate = Violation.findOneAndUpdate;
   const originalNodeEnv = process.env.NODE_ENV;
-  const originalPaymentMode = process.env.PAYMENT_MODE;
 
   const violationId = "507f1f77bcf86cd799439011";
   const orderId = "fake_order_0123456789abcdef";
@@ -93,8 +88,7 @@ test("verifyViolationPayment marks a matching fake order as paid", async () => {
     razorpayOrderId: orderId,
   };
 
-  process.env.NODE_ENV = "development";
-  process.env.PAYMENT_MODE = "fake";
+  process.env.NODE_ENV = "production";
   Violation.findOne = async () => violation;
   Violation.findOneAndUpdate = async (filter, update) => {
     assert.equal(filter._id, violationId);
@@ -121,7 +115,20 @@ test("verifyViolationPayment marks a matching fake order as paid", async () => {
     Violation.findOneAndUpdate = originalFindOneAndUpdate;
     if (originalNodeEnv === undefined) delete process.env.NODE_ENV;
     else process.env.NODE_ENV = originalNodeEnv;
-    if (originalPaymentMode === undefined) delete process.env.PAYMENT_MODE;
-    else process.env.PAYMENT_MODE = originalPaymentMode;
   }
+});
+
+test("verifyViolationPayment rejects non-fake order IDs", async () => {
+  const { response, result } = createResponse();
+  await verifyViolationPayment(
+    {
+      params: { id: "507f1f77bcf86cd799439011" },
+      user: { _id: "user-123" },
+      body: { razorpay_order_id: "order_real123" },
+    },
+    response
+  );
+
+  assert.equal(result.statusCode, 400);
+  assert.equal(result.body.message, "Invalid payment order");
 });

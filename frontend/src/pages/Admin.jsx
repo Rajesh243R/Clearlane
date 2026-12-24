@@ -7,6 +7,22 @@ import {
 } from "../utils/vehicleSearch";
 import "../styles/admin.css";
 
+const getViolationTypes = (record) => {
+  const types =
+    Array.isArray(record.violationTypes) && record.violationTypes.length
+      ? record.violationTypes
+      : [record.violationType];
+
+  return [
+    ...new Set(
+      types
+        .flatMap((type) => String(type || "").split(","))
+        .map((type) => type.trim())
+        .filter((type) => type && type.toLowerCase() !== "no violation")
+    ),
+  ];
+};
+
 const Admin = () => {
   const [violations, setViolations] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -34,7 +50,7 @@ const Admin = () => {
   }, []);
 
   const violationTypes = useMemo(
-    () => ["All", ...new Set(violations.map((item) => item.violationType).filter(Boolean))],
+    () => ["All", ...new Set(violations.flatMap(getViolationTypes))],
     [violations]
   );
 
@@ -47,7 +63,7 @@ const Admin = () => {
     const query = search.trim().toLowerCase();
     return violations.filter((item) => {
       const matchesType =
-        typeFilter === "All" || item.violationType === typeFilter;
+        typeFilter === "All" || getViolationTypes(item).includes(typeFilter);
       const matchesVehicle =
         !searchedVehicleNumbers.size ||
         searchedVehicleNumbers.has(normalizeVehicleNumber(item.vehicleNumber));
@@ -78,14 +94,9 @@ const Admin = () => {
   const violationAnalysis = useMemo(() => {
     const totals = new Map();
     violations.forEach((record) => {
-      const types = record.violationTypes?.length
-        ? record.violationTypes
-        : String(record.violationType || "")
-            .split(",")
-            .map((type) => type.trim());
-      [...new Set(types)]
-        .filter((type) => type && type.toLowerCase() !== "no violation")
-        .forEach((type) => totals.set(type, (totals.get(type) || 0) + 1));
+      getViolationTypes(record).forEach((type) =>
+        totals.set(type, (totals.get(type) || 0) + 1)
+      );
     });
     return [...totals.entries()].sort((left, right) => right[1] - left[1]);
   }, [violations]);

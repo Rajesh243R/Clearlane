@@ -10,7 +10,7 @@
     "create-admin": "node src/scripts/createAdmin.js",
     "reset-admin": "node src/scripts/resetAdminPassword.js",
     "reset-admin-password": "node src/scripts/resetAdminPassword.js",
-    "test": "node --test src/config/violationRules.test.js src/utils/paymentSignature.test.js src/utils/paymentMode.test.js src/controllers/user.controller.test.js src/controllers/payment.controller.test.js src/controllers/violation.controller.test.js src/middleware/auth.test.js src/utils/adminAccessCode.test.js src/utils/adminAccessAttempts.test.js src/utils/vehicleNumber.test.js src/utils/violationAccess.test.js"
+    "test": "node --test src/config/violationRules.test.js src/controllers/user.controller.test.js src/controllers/payment.controller.test.js src/controllers/violation.controller.test.js src/middleware/auth.test.js src/utils/adminAccessCode.test.js src/utils/adminAccessAttempts.test.js src/utils/vehicleNumber.test.js src/utils/violationAccess.test.js"
   },
   "keywords": [],
   "author": "",
@@ -24,8 +24,7 @@
     "express": "^5.2.1",
     "http-status": "^2.1.0",
     "mongoose": "^9.13.6",
-    "nodemailer": "^7.0.12",
-    "razorpay": "^2.9.9"
+    "nodemailer": "^7.0.12"
   },
   "devDependencies": {
     "nodemon": "^3.1.11"
