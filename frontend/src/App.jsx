@@ -21,9 +21,9 @@ function App() {
         <Route path="/admin-login" element={<AdminLogin />} />
         <Route path="/dashboard" element={<ProtectedRoute userOnly redirectTo="/admin"><Dashboard /></ProtectedRoute>} />
         <Route path="/detect" element={<ProtectedRoute adminOnly redirectTo="/dashboard"><DetectViolation /></ProtectedRoute>} />
-        <Route path="/services" element={<ProtectedRoute adminOnly redirectTo="/admin"><Services /></ProtectedRoute>} />
-        <Route path="/penalties" element={<ProtectedRoute adminOnly redirectTo="/admin"><Penalties /></ProtectedRoute>} />
-        <Route path="/admin" element={<ProtectedRoute adminOnly redirectTo="/admin-login"><Admin /></ProtectedRoute>} />
+        <Route path="/services" element={<ProtectedRoute adminOnly redirectTo="/dashboard"><Services /></ProtectedRoute>} />
+        <Route path="/penalties" element={<ProtectedRoute adminOnly redirectTo="/dashboard"><Penalties /></ProtectedRoute>} />
+        <Route path="/admin" element={<ProtectedRoute adminOnly redirectTo="/dashboard"><Admin /></ProtectedRoute>} />
         <Route path="/payment" element={<ProtectedRoute userOnly redirectTo="/admin"><Payment /></ProtectedRoute>} />
       </Routes>
     </BrowserRouter>

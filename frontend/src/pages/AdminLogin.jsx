@@ -15,6 +15,7 @@ const AdminLogin = () => {
       const res = await API.post("/users/admin/login", { accessCode });
       localStorage.setItem("token", res.data.token);
       localStorage.setItem("role", "admin");
+      localStorage.removeItem("vehicleComplete");
       navigate("/admin");
     } catch (error) {
       const message =

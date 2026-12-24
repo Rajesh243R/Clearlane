@@ -35,12 +35,7 @@ const paymentUnavailableMessage = () => {
 
 const getViolationForPayment = async (id, user) => {
   if (!/^[a-f\d]{24}$/i.test(id || "")) return null;
-  const filters = [{ user: user._id }];
-  const vehiclePattern = vehicleNumberPattern(user.vehicle?.vehicleNumber);
-  if (vehiclePattern) {
-    filters.push({ user: null, vehicleNumber: vehiclePattern });
-  }
-  return Violation.findOne({ _id: id, $or: filters });
+  return Violation.findOne({ _id: id, ...userViolationFilter(user) });
 };
 
 export const createViolationPaymentOrder = async (req, res) => {

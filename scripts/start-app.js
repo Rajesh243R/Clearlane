@@ -2,14 +2,14 @@ const { spawn } = require("node:child_process");
 const path = require("node:path");
 
 const root = path.resolve(__dirname, "..");
-const npmCommand = process.platform === "win32" ? "npm.cmd" : "npm";
+const npmCommand = process.platform === "win32" ? "npm.cmd start" : "npm start";
 const apps = [
   { name: "backend", cwd: path.join(root, "backend") },
   { name: "frontend", cwd: path.join(root, "frontend") },
 ];
 
 const children = apps.map((app) => {
-  const child = spawn(npmCommand, ["start"], {
+  const child = spawn(npmCommand, {
     cwd: app.cwd,
     stdio: "inherit",
     shell: true,
@@ -32,7 +32,14 @@ const children = apps.map((app) => {
 
 const stopChildren = () => {
   for (const child of children) {
-    child.kill();
+    if (!child.pid) continue;
+    if (process.platform === "win32") {
+      spawn("taskkill", ["/pid", String(child.pid), "/T", "/F"], {
+        stdio: "ignore",
+      });
+    } else {
+      child.kill();
+    }
   }
 };
 

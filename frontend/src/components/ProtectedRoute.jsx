@@ -10,10 +10,10 @@ const ProtectedRoute = ({
   const token = localStorage.getItem("token");
   const role = localStorage.getItem("role");
   const needsVehicle = localStorage.getItem("vehicleComplete") === "false";
-  if (!token) return <Navigate to={redirectTo} replace />;
+  if (!token) return <Navigate to={adminOnly ? "/admin-login" : "/"} replace />;
   if (adminOnly && role !== "admin") return <Navigate to={redirectTo} replace />;
   if (userOnly && role !== "user") {
-    return <Navigate to={role === "admin" ? "/admin" : redirectTo} replace />;
+    return <Navigate to={role === "admin" ? "/admin" : "/"} replace />;
   }
   if (userOnly && needsVehicle && !vehicleSetup) {
     return <Navigate to="/vehicle-details" replace />;

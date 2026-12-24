@@ -1,9 +1,0 @@
-# Query: <<<<<<
-# ContextLines: 1
-
-1 result - 1 file
-
-backend\src\controllers\user.controller.js:
-  8  
-  9: HEAD
-  10    if (findUserByEmail(email)) {

@@ -3,8 +3,8 @@ import Violation from "../models/violation.model.js";
 import User from "../models/user.model.js";
 import { assessViolations } from "../config/violationRules.js";
 import {
+  isValidVehicleNumber,
   normalizeVehicleNumber,
-  vehicleNumberPattern,
 } from "../utils/vehicleNumber.js";
 import { userViolationFilter } from "../utils/violationAccess.js";
 
@@ -58,7 +58,11 @@ export const detectViolation = async (req, res) => {
     const normalizedVehicleNumber = normalizeVehicleNumber(vehicleNumber);
     const parsedSpeed = Number(speed);
 
-    if (!vehicleNumberPattern(normalizedVehicleNumber)) {
+    if (!["car", "bike"].includes(vehicleType)) {
+      return res.status(400).json({ message: "Vehicle type must be either car or bike" });
+    }
+
+    if (!isValidVehicleNumber(normalizedVehicleNumber)) {
       return res.status(400).json({ message: "A valid vehicle number is required" });
     }
 

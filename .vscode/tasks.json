@@ -2,25 +2,25 @@
 	"version": "2.0.0",
 	"tasks": [
 		{
-			"label": "Hawk MongoDB backend (5100)",
+			"label": "ClearLane backend (5000)",
 			"type": "shell",
 			"command": "powershell.exe",
 			"args": [
 				"-NoProfile",
 				"-Command",
-				"$env:PORT='5100'; npm.cmd --prefix backend start"
+				"$env:PORT='5000'; npm.cmd --prefix backend start"
 			],
 			"isBackground": true,
 			"problemMatcher": []
 		},
 		{
-			"label": "Hawk React frontend (3001)",
+			"label": "ClearLane frontend (3000)",
 			"type": "shell",
 			"command": "powershell.exe",
 			"args": [
 				"-NoProfile",
-				"-EncodedCommand",
-				"JABlAG4AdgA6AFAATwBSAFQAIAA9ACAAIgAzADAAMAAxACIAOwAgACQAZQBuAHYAOgBSAEUAQQBDAFQAXwBBAFAAUABfAEEAUABJAF8AVQBSAEwAIAA9ACAAIgBoAHQAdABwADoALwAvAGwAbwBjAGEAbABoAG8AcwB0ADoANQAxADAAMAAiADsAIAAkAGUAbgB2ADoAQgBSAE8AVwBTAEUAUgAgAD0AIAAiAG4AbwBuAGUAIgA7ACAAbgBwAG0ALgBjAG0AZAAgAC0ALQBwAHIAZQBmAGkAeAAgAGYAcgBvAG4AdABlAG4AZAAgAHMAdABhAHIAdAA="
+				"-Command",
+				"$env:PORT='3000'; $env:REACT_APP_API_URL='http://localhost:5000'; $env:BROWSER='none'; npm.cmd --prefix frontend start"
 			],
 			"isBackground": true,
 			"problemMatcher": []
