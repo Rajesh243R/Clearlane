@@ -96,18 +96,18 @@
 }
 
 .login-stat:nth-child(1):hover {
-  border-color: #b91c1c;
-  background: #b91c1c;
+  border-color: rgba(22, 139, 255, .55);
+  background: rgba(22, 139, 255, .16);
 }
 
 .login-stat:nth-child(2):hover {
-  border-color: #a16207;
-  background: #a16207;
+  border-color: rgba(22, 217, 242, .52);
+  background: rgba(22, 217, 242, .12);
 }
 
 .login-stat:nth-child(3):hover {
-  border-color: #15803d;
-  background: #15803d;
+  border-color: rgba(22, 139, 255, .55);
+  background: rgba(22, 139, 255, .16);
 }
 
 .login-stat:hover .login-stat-text strong,

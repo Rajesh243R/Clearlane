@@ -2,7 +2,7 @@ import { Link, useNavigate } from "react-router-dom";
 import API from "../api/api";
 import "../styles/navbar.css";
 
-const Navbar = () => {
+const Navbar = ({ commandCenter = false }) => {
   const navigate = useNavigate();
 
   const logout = async () => {
@@ -21,15 +21,35 @@ const Navbar = () => {
   };
 
   return (
-    <nav className="navbar">
+    <nav className={`navbar${commandCenter ? " navbar--command" : ""}`}>
       <div className="navbar-left">
-        <span className="logo" onClick={() => navigate("/home")}>ClearLane</span>
-        <Link to="/detect" className="nav-link">Detect Violation</Link>
-        <Link to="/services" className="nav-link">Services</Link>
-        <Link to="/penalties" className="nav-link">Penalties</Link>
-        <Link to="/payment" className="nav-link">Pay Fine</Link>
+        <Link to="/home" className="logo">ClearLane</Link>
+        {commandCenter ? (
+          <>
+            <Link to="/home" className="nav-link">Home</Link>
+            <Link to="/detect" className="nav-link">Detection Center</Link>
+            <Link to="/services" className="nav-link">Services</Link>
+            <Link to="/home#workflow" className="nav-link">How It Works</Link>
+            <Link to="/home#about" className="nav-link">About Us</Link>
+          </>
+        ) : (
+          <>
+            <Link to="/detect" className="nav-link">Detect Violation</Link>
+            <Link to="/services" className="nav-link">Services</Link>
+            <Link to="/penalties" className="nav-link">Penalties</Link>
+            <Link to="/payment" className="nav-link">Pay Fine</Link>
+          </>
+        )}
       </div>
-      <button className="logout-btn" onClick={logout}>Logout</button>
+      <div className="navbar-right">
+        {commandCenter && (
+          <>
+            <Link to="/" className="cc-nav-login">Login</Link>
+            <Link to="/detect" className="cc-nav-start">Get Started <span aria-hidden="true">↗</span></Link>
+          </>
+        )}
+        <button className="logout-btn" onClick={logout}>Logout</button>
+      </div>
     </nav>
   );
 };

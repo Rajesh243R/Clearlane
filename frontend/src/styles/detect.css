@@ -423,7 +423,7 @@
 
 .btn-manual {
   background: var(--accent);
-  color: var(--text-inv);
+  color: var(--bg);
 }
 
 .btn-manual:hover:not(:disabled) {
@@ -544,7 +544,7 @@
 .source-manual {
   background: var(--accent-dim);
   color: var(--accent);
-  border: 1px solid rgba(0,229,160,0.2);
+  border: 1px solid rgba(22, 217, 242, .24);
 }
 
 /* History item body */

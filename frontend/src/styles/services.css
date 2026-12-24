@@ -250,13 +250,13 @@
 
 .status-success {
   background: var(--accent-dim);
-  border: 1px solid rgba(0,229,160,0.2);
+  border: 1px solid rgba(22, 217, 242, .24);
   color: var(--accent);
 }
 
 .status-error {
   background: var(--danger-dim);
-  border: 1px solid rgba(255,77,106,0.2);
+  border: 1px solid rgba(255, 130, 147, .24);
   color: var(--danger);
 }
 
