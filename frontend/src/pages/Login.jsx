@@ -15,9 +15,9 @@ const Login = () => {
     setLoading(true);
     try {
       const res = await API.post("/users/login", { email, password });
-      localStorage.setItem("token", res.data.token);
-      localStorage.setItem("role", res.data.role);
-      localStorage.setItem(
+      sessionStorage.setItem("token", res.data.token);
+      sessionStorage.setItem("role", res.data.role);
+      sessionStorage.setItem(
         "vehicleComplete",
         String(Boolean(res.data.vehicleComplete))
       );

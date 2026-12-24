@@ -20,9 +20,9 @@ const Register = () => {
         email,
         password,
       });
-      localStorage.setItem("token", response.data.token);
-      localStorage.setItem("role", response.data.role);
-      localStorage.setItem(
+      sessionStorage.setItem("token", response.data.token);
+      sessionStorage.setItem("role", response.data.role);
+      sessionStorage.setItem(
         "vehicleComplete",
         String(response.data.vehicleComplete)
       );

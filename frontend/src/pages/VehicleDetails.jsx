@@ -21,7 +21,7 @@ const VehicleDetails = () => {
         vehicleType,
         makeModel,
       });
-      localStorage.setItem("vehicleComplete", "true");
+      sessionStorage.setItem("vehicleComplete", "true");
       navigate("/dashboard");
     } catch (submitError) {
       setError(

@@ -7,7 +7,7 @@ const API = axios.create({
 
 // Attach token automatically
 API.interceptors.request.use((req) => {
-  const token = localStorage.getItem("token");
+  const token = sessionStorage.getItem("token");
   if (token) {
     req.headers.Authorization = token;
   }
@@ -21,10 +21,10 @@ API.interceptors.response.use(
     const isLoginRequest =
       requestUrl.includes("/users/login") ||
       requestUrl.includes("/users/admin/login");
-    if (error.response?.status === 401 && !isLoginRequest && localStorage.getItem("token")) {
-      localStorage.removeItem("token");
-      localStorage.removeItem("role");
-      localStorage.removeItem("vehicleComplete");
+    if (error.response?.status === 401 && !isLoginRequest && sessionStorage.getItem("token")) {
+      sessionStorage.removeItem("token");
+      sessionStorage.removeItem("role");
+      sessionStorage.removeItem("vehicleComplete");
       if (
         window.location.pathname !== "/" &&
         window.location.pathname !== "/register" &&

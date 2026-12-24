@@ -7,9 +7,9 @@ const ProtectedRoute = ({
   vehicleSetup = false,
   redirectTo = "/",
 }) => {
-  const token = localStorage.getItem("token");
-  const role = localStorage.getItem("role");
-  const needsVehicle = localStorage.getItem("vehicleComplete") === "false";
+  const token = sessionStorage.getItem("token");
+  const role = sessionStorage.getItem("role");
+  const needsVehicle = sessionStorage.getItem("vehicleComplete") === "false";
   if (!token) return <Navigate to={adminOnly ? "/admin-login" : "/"} replace />;
   if (adminOnly && role !== "admin") return <Navigate to={redirectTo} replace />;
   if (userOnly && role !== "user") {

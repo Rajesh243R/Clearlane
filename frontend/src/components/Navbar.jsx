@@ -4,20 +4,20 @@ import "../styles/navbar.css";
 
 const Navbar = () => {
   const navigate = useNavigate();
-  const isAdmin = localStorage.getItem("role") === "admin";
+  const isAdmin = sessionStorage.getItem("role") === "admin";
 
   const logout = async () => {
     try {
-      if (localStorage.getItem("token")) {
+      if (sessionStorage.getItem("token")) {
         await API.post("/users/logout");
       }
     } catch (error) {
       console.error("Failed to invalidate session:", error);
       alert("Could not invalidate your session on the server. You have been signed out on this device.");
     } finally {
-      localStorage.removeItem("token");
-      localStorage.removeItem("role");
-      localStorage.removeItem("vehicleComplete");
+      sessionStorage.removeItem("token");
+      sessionStorage.removeItem("role");
+      sessionStorage.removeItem("vehicleComplete");
       navigate("/");
     }
   };

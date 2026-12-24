@@ -8,7 +8,7 @@ import {
 import "../styles/detect.css";
 
 const DetectViolation = () => {
-  const isAdmin = localStorage.getItem("role") === "admin";
+  const isAdmin = sessionStorage.getItem("role") === "admin";
   /* ---- Manual form state ---- */
   const [vehicleType,   setVehicleType]   = useState("");
   const [vehicleNumber, setVehicleNumber] = useState("");
