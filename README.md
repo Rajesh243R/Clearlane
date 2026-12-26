@@ -186,3 +186,12 @@ cd .\frontend
 npm test -- --watchAll=false
 npm run build
 ```
+#Contributors
+>Haneesree
+>Rajesh
+>Midhun kumar
+>Revathi Pathi
+>Sushant
+
+
+ 
