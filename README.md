@@ -4,6 +4,9 @@ ClearLane is a web application for recording traffic violations, calculating fin
 
 > **Important:** Fine amounts and thresholds are application defaults, not legal advice. Verify current local regulations before issuing citations.
 
+# live web : https://clearlane-web.onrender.com
+# Demo video link : https://drive.google.com/drive/folders/10l2C6FcClhfEqC9b6kr66JtLnE0a6TDM?usp=drive_link
+
 ## Features
 
 - User registration and sign-in, plus a separate administrator sign-in.
